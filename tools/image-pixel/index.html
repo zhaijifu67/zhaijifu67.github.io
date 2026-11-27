@@ -9,9 +9,6 @@
 		<link rel="stylesheet" href="../../assets/css/base.css">
 		<script src="../../assets/js/theme.js"></script>
 
-		<!-- ============================================================
-			 兜底样式：base.css 加载成功时由 JS 自动禁用
-			 ============================================================ -->
 		<style id="pxc-base-fallback">
 			:root {
 				--pxc-fb-bg: #ffffff;
@@ -107,9 +104,6 @@
 			}
 		</style>
 
-		<!-- ============================================================
-			 工具自身样式
-			 ============================================================ -->
 		<style id="pxc-app-styles">
 			:root {
 				--pxc-border: #e5e7eb;
@@ -219,9 +213,8 @@
 
 			.pxc-canvas-wrap {
 				display: flex;
-				align-items: center;
-				justify-content: center;
 				min-height: 180px;
+				max-height: 70vh;
 				padding: 10px;
 				border-radius: var(--pxc-radius);
 				background: var(--pxc-surface);
@@ -233,6 +226,12 @@
 					linear-gradient(-45deg, transparent 75%, rgba(0, 0, 0, .06) 75%);
 				background-size: 16px 16px;
 				background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+			}
+
+			.pxc-canvas-wrap .pxc-compare-stage {
+				flex: 0 0 auto;
+				margin: auto;
+				max-width: none;
 			}
 
 			.pxc-canvas-wrap canvas {
@@ -342,6 +341,87 @@
 				color: var(--pxc-muted);
 				margin-top: 10px;
 				font-variant-numeric: tabular-nums;
+			}
+
+			/* ---------- 缩放工具条 ---------- */
+			.pxc-zoom-bar {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				flex-wrap: wrap;
+				padding: 6px 10px;
+				border: 1px solid var(--pxc-border);
+				border-radius: var(--pxc-radius);
+				background: var(--pxc-input-bg);
+			}
+
+			.pxc-zoom-bar .pxc-btn {
+				flex: 0 0 auto;
+			}
+
+			.pxc-zoom-range {
+				-webkit-appearance: none;
+				appearance: none;
+				flex: 1 1 110px;
+				min-width: 90px;
+				height: 22px;
+				margin: 0;
+				padding: 0;
+				background: transparent;
+				cursor: pointer;
+			}
+
+			.pxc-zoom-range::-webkit-slider-runnable-track {
+				height: 6px;
+				border-radius: 999px;
+				background: var(--pxc-border);
+			}
+
+			.pxc-zoom-range::-webkit-slider-thumb {
+				-webkit-appearance: none;
+				appearance: none;
+				width: 16px;
+				height: 16px;
+				margin-top: -5px;
+				border-radius: 50%;
+				background: var(--pxc-accent);
+				border: 2px solid #fff;
+				box-sizing: border-box;
+				box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+			}
+
+			.pxc-zoom-range::-moz-range-track {
+				height: 6px;
+				border-radius: 999px;
+				background: var(--pxc-border);
+			}
+
+			.pxc-zoom-range::-moz-range-thumb {
+				width: 14px;
+				height: 14px;
+				border-radius: 50%;
+				background: var(--pxc-accent);
+				border: 2px solid #fff;
+				box-sizing: border-box;
+				box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+			}
+
+			.pxc-zoom-range:focus {
+				outline: none;
+			}
+
+			.pxc-zoom-range:focus::-webkit-slider-thumb {
+				box-shadow: 0 0 0 4px var(--pxc-accent-soft);
+			}
+
+			.pxc-zoom-range:focus::-moz-range-thumb {
+				box-shadow: 0 0 0 4px var(--pxc-accent-soft);
+			}
+
+			.pxc-btn.is-active {
+				border-color: var(--pxc-accent);
+				color: var(--pxc-accent);
+				background: var(--pxc-accent-soft);
 			}
 
 			.pxc-actions {
@@ -997,6 +1077,18 @@
 								<span>对比预览 · 左：原图（点击取色）｜右：像素化结果</span>
 								<span id="pickedHint" style="color: var(--pxc-accent);"></span>
 							</div>
+
+							<!-- ===== 新增：缩放工具条 ===== -->
+							<div class="pxc-zoom-bar">
+								<button type="button" class="pxc-btn pxc-btn-ghost pxc-btn-sm" id="zoomFitBtn"
+									title="缩放到可用窗口大小">⤢ 适应窗口</button>
+								<button type="button" class="pxc-btn pxc-btn-ghost pxc-btn-sm" id="zoomActualBtn"
+									title="显示为原始像素尺寸 100%">1:1 原始</button>
+								<input type="range" class="pxc-zoom-range" id="zoomRange" min="10" max="800" step="5"
+									value="100" aria-label="自定义缩放比例">
+								<span class="pxc-badge" id="zoomValue">100%</span>
+							</div>
+
 							<div class="pxc-canvas-wrap">
 								<div class="pxc-compare-stage" id="compareStage">
 									<canvas id="originalPreview"></canvas>
@@ -1220,7 +1312,6 @@
 					],
 					gray4: ['#000000', '#555555', '#AAAAAA', '#FFFFFF'],
 					bw: ['#000000', '#FFFFFF'],
-					/* ============ 通用像素艺术调色板 ============ */
 					slso8: ['#0D2B45', '#203C56', '#544E68', '#8D697A', '#D08159', '#FFAA5E', '#FFD4A3', '#FFECD6'],
 					nyx8: ['#08141E', '#0F2A3F', '#20394F', '#3D556E', '#7A8A99', '#A3B3BF', '#D6D6D6', '#F6D6BD'],
 					steamlords: [
@@ -1263,7 +1354,6 @@
 						'#8FD3FF', '#45293F', '#6B3E75', '#905EA9', '#A884F3', '#EAADED', '#753C54', '#A24B6F',
 						'#CF657F', '#ED8099', '#831C5D', '#C32454', '#F04F78', '#F68181', '#FCA790', '#FDCBB0'
 					],
-					/* ============ 复古硬件 ============ */
 					c64: [
 						'#000000', '#FFFFFF', '#880000', '#AAFFEE', '#CC44CC', '#00CC55', '#0000AA', '#EEEE77',
 						'#DD8855', '#664400', '#FF7777', '#333333', '#777777', '#AAFF66', '#0088FF', '#BBBBBB'
@@ -1279,7 +1369,6 @@
 					gameboypocket: ['#081820', '#346856', '#88C070', '#E0F8D0'],
 					virtualboy: ['#000000', '#5A0000', '#B00000', '#FF2B2B'],
 					teletext: ['#000000', '#FF0000', '#00FF00', '#FFFF00', '#0000FF', '#FF00FF', '#00FFFF', '#FFFFFF'],
-					/* ============ 编辑器 / 主题色 ============ */
 					solarized: ['#002B36', '#073642', '#586E75', '#657B83', '#839496', '#93A1A1', '#EEE8D5', '#FDF6E3'],
 					gruvbox: [
 						'#282828', '#3C3836', '#504945', '#665C54', '#7C6F64', '#928374', '#A89984', '#BDAE93',
@@ -1308,13 +1397,11 @@
 						'#272822', '#383830', '#49483E', '#75715E', '#A59F85', '#F8F8F2', '#F92672', '#FD971F',
 						'#F4BF75', '#A6E22E', '#A1EFE4', '#66D9EF', '#AE81FF'
 					],
-					/* ============ 灰阶 ============ */
 					gray8: ['#000000', '#242424', '#484848', '#6D6D6D', '#919191', '#B6B6B6', '#DADADA', '#FFFFFF'],
 					gray16: [
 						'#000000', '#111111', '#222222', '#333333', '#444444', '#555555', '#666666', '#777777',
 						'#888888', '#999999', '#AAAAAA', '#BBBBBB', '#CCCCCC', '#DDDDDD', '#EEEEEE', '#FFFFFF'
 					],
-					/* ============ 连续色图（渐变映射效果最佳） ============ */
 					viridis: ['#440154', '#46327E', '#365C8D', '#277F8E', '#1FA187', '#4AC16D', '#A0DA39', '#FDE725'],
 					magma: [
 						'#000004', '#180F3D', '#440F76', '#721F81', '#9E2F7F', '#CD4071', '#F1605D', '#FD9668',
@@ -1332,7 +1419,6 @@
 						'#30123B', '#4145AB', '#4675ED', '#39A2FC', '#1BCFD4', '#24ECA6', '#61FC6C', '#A4FC3B',
 						'#D1E834', '#F3C63A', '#FE9B2D', '#F36315', '#CB2A04', '#7A0403'
 					],
-					/* ============ 手工渐变 ============ */
 					fire: ['#000000', '#4A0E0E', '#9C1C1C', '#D63A1A', '#F07D1E', '#F8C73A', '#FFF5B8'],
 					ice: ['#0B1026', '#123B6B', '#1F6FB2', '#3FA9E0', '#8FE0F5', '#E8FBFF'],
 					sepia: ['#1B0F04', '#3D2410', '#6B4423', '#9C6B3C', '#C9A06A', '#E8D5B0', '#FDF6E3'],
@@ -1340,6 +1426,35 @@
 					forest: ['#0B1A0F', '#1E3B23', '#3A6B3E', '#6E9C52', '#A8C46A', '#DCE8A0'],
 					candy: ['#2A1039', '#6B2A7A', '#B7459E', '#F06BA0', '#FFB3C1', '#FFE8E0'],
 					gameboy: ['#0F380F', '#306230', '#8BAC0F', '#9BBC0F'],
+					拼豆: ['#FAF4C8', '#FFFFD5', '#FEFF8B', '#FBED56', '#F4D738', '#FEAC4C', '#FE8B4C', '#FFDA45',
+						'#FF995B', '#F77C31', '#FFDD99', '#FE9F72', '#FFC365', '#FD543D', '#FFF365', '#FFFF9F',
+						'#FFE36E', '#FEBE7D', '#FD7C72', '#FFD568', '#FFE395', '#F4F57D', '#E6C9B7', '#F7F8A2',
+						'#FFD67D', '#FFC830', '#E6EE31', '#63F347', '#9EF780', '#5DE035', '#35E352', '#65E2A6',
+						'#3DAF80', '#1C9C4F', '#27523A', '#95D3C2', '#5D722A', '#166F41', '#CAEB7B', '#ADE946',
+						'#2E5132', '#C5ED9C', '#9BB13A', '#E6EE49', '#24B88C', '#C2F0CC', '#156A6B', '#0B3C43',
+						'#303A21', '#EEFCA5', '#4E846D', '#8D7A35', '#CCE1AF', '#9EE5B9', '#C5E254', '#E2FCB1',
+						'#B0E792', '#9CAB5A', '#E8FFE7', '#A9F9FC', '#A0E2FB', '#41CCFF', '#01ACEB', '#50AAF0',
+						'#3677D2', '#0F54C0', '#324BCA', '#3EBCE2', '#28DDDE', '#1C334D', '#CDE8FF', '#D5FDFF',
+						'#22C4C6', '#1557A8', '#04D1F6', '#1D3344', '#1887A2', '#176DAF', '#BEDDFF', '#67B4BE',
+						'#C8E2FF', '#7CC4FF', '#A9E5E5', '#3CAED8', '#D3DFFA', '#BBCFED', '#34488E', '#AEB4F2',
+						'#858EDD', '#2F54AF', '#182A84', '#B843C5', '#AC7BDE', '#8854B3', '#E2D3FF', '#D5B9F8',
+						'#361851', '#B9BAE1', '#DE9AD4', '#B90095', '#8B279B', '#2F1F90', '#E3E1EE', '#C4D4F6',
+						'#A45EC7', '#D8C3D7', '#9C32B2', '#9A009B', '#333A95', '#EBDAFC', '#7786E5', '#494FC7',
+						'#DFC2F8', '#FDD3CC', '#FEC0DF', '#FFB7E7', '#E8649E', '#F551A2', '#F13D74', '#C63478',
+						'#FFDBE9', '#E970CC', '#D33793', '#FCDDD2', '#F78FC3', '#B5006D', '#FFD1BA', '#F8C7C9',
+						'#FFF3EB', '#FFE2EA', '#FFC7DB', '#FEBAD5', '#D8C7D1', '#BD9DA1', '#B785A1', '#937A8D',
+						'#E1BCE8', '#FD957B', '#FC3D46', '#F74941', '#FC283C', '#E7002F', '#943630', '#971937',
+						'#BC0028', '#E2677A', '#8A4526', '#5A2121', '#FD4E6A', '#F35744', '#FFA9AD', '#D30022',
+						'#FEC2A6', '#E69C79', '#D37C46', '#C1444A', '#CD9391', '#F7B4C6', '#FDC0D0', '#F67E66',
+						'#E698AA', '#E54B4F', '#FFE2CE', '#FFC4AA', '#F4C3A5', '#E1B383', '#EDB045', '#E99C17',
+						'#9D5B3E', '#753832', '#E6B483', '#D98C39', '#E0C593', '#FFC890', '#B7714A', '#8D614C',
+						'#FCF9E0', '#F2D9BA', '#78524B', '#FFE4CC', '#E07935', '#A94023', '#B88558', '#FDFBFF',
+						'#FEFFFF', '#B6B1BA', '#89858C', '#48464E', '#2F2B2F', '#000000', '#E7D6DB', '#EDEDED',
+						'#EEE9EA', '#CECDD5', '#FFF5ED', '#F5ECD2', '#CFD7D3', '#98A6A8', '#1D1414', '#F1EDED',
+						'#FFFDF0', '#F6EFE2', '#949FA3', '#FFFBE1', '#CACAD4', '#9A9D94', '#BCC6B8', '#8AA386',
+						'#697D80', '#E3D2BC', '#D0CCAA', '#B0A782', '#B4A497', '#B38281', '#A58767', '#C5B2BC',
+						'#9F7594', '#644749', '#D19066', '#C77362', '#757D78'
+					],
 				};
 
 				var MAX_SOURCE_DIM = 2048;
@@ -1481,7 +1596,6 @@
 					var lut = buildLUT(palette);
 					var counts = new Uint32Array(palette.length);
 
-					/* ---- 无抖动 ---- */
 					if (ditherStrength <= 0.001) {
 						for (var i = 0; i < n; i++) {
 							var o = i << 2;
@@ -1496,7 +1610,6 @@
 						return counts;
 					}
 
-					/* ---- Floyd–Steinberg 误差扩散 ---- */
 					var buf = new Float32Array(n * 3);
 					for (var j = 0; j < n; j++) {
 						var oj = j << 2;
@@ -1566,11 +1679,6 @@
 				/* =========================================================
 				   5.5 动漫描边（Sobel 边缘检测）
 				   ========================================================= */
-				/**
-				 * 计算边缘掩码。
-				 * 在量化之前对缩小后的图像做 Sobel，避免抖动噪点干扰。
-				 * 透明像素会被当作"与中心像素同色"处理，防止透明边界产生假轮廓。
-				 */
 				function computeEdgeMask(imgData, strength) {
 					var w = imgData.width,
 						h = imgData.height;
@@ -1578,8 +1686,6 @@
 					var mask = new Uint8Array(w * h);
 					if (w < 3 || h < 3) return mask;
 
-					// strength: 1..100  ->  threshold: 约 510 .. 30
-					// 强度越高，阈值越低，检测到的边缘越多、描边越密
 					var threshold = 480 * Math.pow(1 - strength / 100, 1.6) + 30;
 					var thr2 = threshold * threshold;
 
@@ -1590,9 +1696,8 @@
 						for (var x = 1; x < w - 1; x++) {
 							var i = row + x;
 							var ci = i << 2;
-							if (d[ci + 3] === 0) continue; // 透明像素不描边
+							if (d[ci + 3] === 0) continue;
 
-							// 8 邻域像素索引
 							var i00 = ci - rowStride - 4,
 								i01 = ci - rowStride,
 								i02 = ci - rowStride + 4,
@@ -1606,7 +1711,6 @@
 
 							for (var ch = 0; ch < 3; ch++) {
 								var c = d[ci + ch];
-								// 透明邻居回退为中心像素值，避免透明边界伪边缘
 								var v00 = d[i00 + 3] ? d[i00 + ch] : c;
 								var v01 = d[i01 + 3] ? d[i01 + ch] : c;
 								var v02 = d[i02 + 3] ? d[i02 + ch] : c;
@@ -1628,7 +1732,6 @@
 					return mask;
 				}
 
-				/** 把掩码命中的像素涂成描边色（在量化之后调用） */
 				function applyOutline(imgData, mask, color) {
 					var d = imgData.data;
 					var n = imgData.width * imgData.height;
@@ -1743,7 +1846,6 @@
 					recentDeleted: [],
 					paletteUsage: null,
 					lastSmall: null,
-					/* --- 新增：动漫描边 --- */
 					outlineEnabled: false,
 					outlineStrength: 50,
 					outlineColor: '#000000'
@@ -1764,6 +1866,7 @@
 				var resetBtn = $('#resetBtn');
 				var compareStage = $('#compareStage');
 				var compareHandle = $('#compareHandle');
+				var canvasWrap = $('.pxc-canvas-wrap');
 
 				var sampleModeSegment = $('#sampleModeSegment');
 				var blockModeField = $('#blockModeField');
@@ -1779,7 +1882,6 @@
 				var ditherValue = $('#ditherValue');
 				var ditherEnabledInput = $('#ditherEnabled');
 
-				/* --- 新增：描边相关 DOM --- */
 				var outlineInput = $('#outline');
 				var outlineValue = $('#outlineValue');
 				var outlineEnabledInput = $('#outlineEnabled');
@@ -1799,6 +1901,12 @@
 				var addColorBtn = $('#addColorBtn');
 				var extractCount = $('#extractCount');
 				var extractBtn = $('#extractBtn');
+
+				/* --- 缩放相关 DOM --- */
+				var zoomFitBtn = $('#zoomFitBtn');
+				var zoomActualBtn = $('#zoomActualBtn');
+				var zoomRange = $('#zoomRange');
+				var zoomValue = $('#zoomValue');
 
 				/* =========================================================
 				   8. 色板使用次数 UI
@@ -1851,7 +1959,6 @@
 				   9. 调色板 UI
 				   ========================================================= */
 				function syncPaletteUI() {
-					// 当前色彩
 					swatches.innerHTML = '';
 					state.palette.forEach(function(hex, i) {
 						var el = document.createElement('button');
@@ -1867,7 +1974,6 @@
 					});
 					colorCount.textContent = state.palette.length + ' 色';
 
-					// 最近删除
 					recentSwatches.innerHTML = '';
 					state.recentDeleted.forEach(function(hex) {
 						var el = document.createElement('button');
@@ -1897,12 +2003,10 @@
 						btn.className = 'pxc-preset';
 						btn.dataset.presetId = id;
 
-						// 名称直接用 id
 						var name = document.createElement('span');
 						name.className = 'pxc-preset-name';
 						name.textContent = id;
 
-						// 色带保持不变
 						var strip = document.createElement('span');
 						strip.className = 'pxc-preset-strip';
 						colors.forEach(function(hex) {
@@ -1984,7 +2088,6 @@
 				function removeUnusedColors() {
 					if (!state.img) return;
 
-					// 确保使用次数基于当前调色板
 					render();
 
 					var usage = state.paletteUsage;
@@ -2006,7 +2109,6 @@
 						return;
 					}
 
-					// 至少保留一个颜色
 					if (newPalette.length === 0) {
 						var keep = state.palette[0];
 						newPalette.push(keep);
@@ -2147,6 +2249,9 @@
 					resetBtn.disabled = false;
 					pickedHint.textContent = '';
 
+					/* 每次换图默认使用“适应窗口” */
+					zoomMode = 'fit';
+
 					updateOriginalPreview();
 					resetGridToFit();
 					render();
@@ -2233,7 +2338,6 @@
 					var sw = g.w,
 						sh = g.h;
 
-					// ① 块平均：高质量缩放到小画布
 					var small = document.createElement('canvas');
 					small.width = sw;
 					small.height = sh;
@@ -2246,14 +2350,11 @@
 
 					var imgData = sctx.getImageData(0, 0, sw, sh);
 
-					// ② Alpha 二值化
 					thresholdAlpha(imgData, ALPHA_THRESHOLD);
 
-					// ③ 描边掩码：在量化前用原始像素计算，避免抖动噪点干扰
 					var outlineMask = state.outlineEnabled ?
 						computeEdgeMask(imgData, state.outlineStrength) : null;
 
-					// ④ 色彩量化 + 抖动，同时统计每个颜色的使用像素数
 					var palette = state.palette.map(hexToRgb);
 					if (palette.length === 0) palette = [
 						[0, 0, 0],
@@ -2263,14 +2364,12 @@
 					var counts = quantizeImage(imgData, palette, ditherStrength);
 					state.paletteUsage = counts;
 
-					// ⑤ 描边覆盖在量化结果之上
 					if (outlineMask) {
 						applyOutline(imgData, outlineMask, hexToRgb(state.outlineColor));
 					}
 
 					sctx.putImageData(imgData, 0, 0);
 
-					// ⑥ 最近邻放大回源尺寸（预览用）
 					canvas.width = srcCanvas.width;
 					canvas.height = srcCanvas.height;
 					ctx2d.imageSmoothingEnabled = false;
@@ -2289,9 +2388,11 @@
 						'　｜　调色板 ' + state.palette.length + ' 色' +
 						(state.outlineEnabled ? '　｜　描边 ' + state.outlineStrength + '%' : '');
 
-					// ⑦ 更新色板使用次数与按钮状态
 					updateSwatchCounts();
 					updateRemoveUnusedBtn();
+
+					/* 渲染完成后同步预览缩放尺寸 */
+					applyZoom();
 				}
 
 				var renderPending = false;
@@ -2304,6 +2405,7 @@
 						render();
 					});
 				}
+
 				/* =========================================================
 				   13.5 对比分割线
 				   ========================================================= */
@@ -2354,13 +2456,11 @@
 				compareHandle.addEventListener('pointercancel', endSplitDrag);
 				compareHandle.addEventListener('lostpointercapture', endSplitDrag);
 
-				// 双击复位到 50%
 				compareHandle.addEventListener('dblclick', function(e) {
 					e.preventDefault();
 					applySplit(50);
 				});
 
-				// 键盘可访问
 				compareHandle.addEventListener('keydown', function(e) {
 					var step = e.shiftKey ? 10 : 2;
 					if (e.key === 'ArrowLeft') {
@@ -2377,6 +2477,75 @@
 						applySplit(100);
 					}
 				});
+
+				/* =========================================================
+				   13.6 预览缩放（适应窗口 / 1:1 / 自定义比例）
+				   ========================================================= */
+				var ZOOM_MIN = 0.1; /* 10% */
+				var ZOOM_MAX = 8; /* 800% */
+				var MAX_DISPLAY_SIDE = 6000; /* 显示尺寸上限，防止过大拖垮浏览器 */
+				var zoomMode = 'fit'; /* 'fit' | 'custom' */
+				var zoomPercent = 100;
+
+				function computeFitScale(cw, ch) {
+					if (!canvasWrap || !cw || !ch) return 1;
+
+					var cs = window.getComputedStyle(canvasWrap);
+					var padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+					var padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+
+					/* 横向可用宽度：容器宽度 - 内边距，预留滚动条宽度 */
+					var availW = Math.max(64, canvasWrap.clientWidth - padX - 18);
+					/* 纵向可用高度：对应 .pxc-canvas-wrap 的 max-height: 70vh */
+					var availH = Math.max(120, window.innerHeight * 0.7 - padY - 24);
+
+					var s = Math.min(availW / cw, availH / ch);
+					return Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, s));
+				}
+
+				function setCanvasDisplaySize(w, h) {
+					var els = [originalPreview, canvas];
+					for (var i = 0; i < els.length; i++) {
+						els[i].style.width = w + 'px';
+						els[i].style.height = h + 'px';
+						els[i].style.maxWidth = 'none';
+						els[i].style.maxHeight = 'none';
+					}
+				}
+
+				function applyZoom() {
+					var cw = canvas.width,
+						ch = canvas.height;
+					if (!cw || !ch) return;
+
+					var scale = zoomMode === 'fit' ? computeFitScale(cw, ch) : zoomPercent / 100;
+					scale = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, scale));
+
+					var dw = Math.max(1, Math.round(cw * scale));
+					var dh = Math.max(1, Math.round(ch * scale));
+
+					/* 超大尺寸兜底：等比缩小到安全范围 */
+					if (dw > MAX_DISPLAY_SIDE || dh > MAX_DISPLAY_SIDE) {
+						var k = MAX_DISPLAY_SIDE / Math.max(dw, dh);
+						dw = Math.max(1, Math.round(dw * k));
+						dh = Math.max(1, Math.round(dh * k));
+						scale = Math.min(dw / cw, dh / ch);
+					}
+
+					setCanvasDisplaySize(dw, dh);
+
+					var pct = Math.round(scale * 100);
+					zoomValue.textContent = pct + '%';
+
+					var minV = +zoomRange.min,
+						maxV = +zoomRange.max;
+					var sliderVal = zoomMode === 'fit' ? pct : Math.round(zoomPercent);
+					zoomRange.value = String(Math.max(minV, Math.min(maxV, sliderVal)));
+
+					zoomFitBtn.classList.toggle('is-active', zoomMode === 'fit');
+					zoomActualBtn.classList.toggle('is-active',
+						zoomMode === 'custom' && Math.round(zoomPercent) === 100);
+				}
 
 				/* =========================================================
 				   14. 原图点击取色
@@ -2441,6 +2610,15 @@
 					return o;
 				}
 
+				downloadBtn.addEventListener('click', function() {
+					if (!state.img) return;
+					var out = makeDownloadCanvas();
+					var a = document.createElement('a');
+					a.download = state.imgName + '-pixel.png';
+					a.href = out.toDataURL('image/png');
+					a.click();
+				});
+
 				/* =========================================================
 				   16. 颜色提取
 				   ========================================================= */
@@ -2500,7 +2678,6 @@
 				/* =========================================================
 				   17. 事件绑定
 				   ========================================================= */
-				// 上传
 				dropzone.addEventListener('click', function() {
 					fileInput.click();
 				});
@@ -2535,7 +2712,6 @@
 					}
 				});
 
-				// 采样模式切换
 				sampleModeSegment.addEventListener('click', function(e) {
 					var btn = e.target.closest('button[data-mode]');
 					if (!btn) return;
@@ -2558,14 +2734,12 @@
 					scheduleRender();
 				});
 
-				// 块大小
 				blockSizeInput.addEventListener('input', function() {
 					state.blockSize = +blockSizeInput.value;
 					blockSizeValue.textContent = state.blockSize + ' px';
 					scheduleRender();
 				});
 
-				// 网格输入
 				gridWidthInput.addEventListener('input', onGridWidthChange);
 				gridHeightInput.addEventListener('input', onGridHeightChange);
 				gridWidthInput.addEventListener('blur', onGridWidthChange);
@@ -2576,7 +2750,6 @@
 					}
 				});
 
-				// 抖动开关
 				ditherEnabledInput.addEventListener('change', function() {
 					state.ditherEnabled = ditherEnabledInput.checked;
 					ditherInput.disabled = !state.ditherEnabled;
@@ -2584,14 +2757,12 @@
 					scheduleRender();
 				});
 
-				// 抖动强度
 				ditherInput.addEventListener('input', function() {
 					state.dither = +ditherInput.value / 100;
 					updateDitherLabel();
 					scheduleRender();
 				});
 
-				/* ---------- 新增：动漫描边事件 ---------- */
 				outlineEnabledInput.addEventListener('change', function() {
 					state.outlineEnabled = outlineEnabledInput.checked;
 					outlineInput.disabled = !state.outlineEnabled;
@@ -2611,7 +2782,6 @@
 					scheduleRender();
 				});
 
-				// 颜色添加
 				colorPicker.addEventListener('input', function() {
 					hexInput.value = colorPicker.value.toUpperCase();
 				});
@@ -2638,20 +2808,42 @@
 					}
 				});
 
-				// 删除未使用颜色
 				removeUnusedBtn.addEventListener('click', removeUnusedColors);
 
-				// 清空最近删除
 				clearDeletedBtn.addEventListener('click', function() {
 					state.recentDeleted = [];
 					syncPaletteUI();
 				});
 
-				// 提取
 				extractBtn.addEventListener('click', function() {
 					var k = Math.max(2, Math.min(32, parseInt(extractCount.value, 10) || 8));
 					extractCount.value = k;
 					extractPalette(k);
+				});
+
+				/* ---------- 缩放控件事件 ---------- */
+				zoomFitBtn.addEventListener('click', function() {
+					zoomMode = 'fit';
+					applyZoom();
+				});
+
+				zoomActualBtn.addEventListener('click', function() {
+					zoomMode = 'custom';
+					zoomPercent = 100;
+					applyZoom();
+				});
+
+				zoomRange.addEventListener('input', function() {
+					zoomMode = 'custom';
+					zoomPercent = +zoomRange.value || 100;
+					applyZoom();
+				});
+
+				var zoomResizeTimer = null;
+				window.addEventListener('resize', function() {
+					if (zoomMode !== 'fit') return;
+					clearTimeout(zoomResizeTimer);
+					zoomResizeTimer = setTimeout(applyZoom, 120);
 				});
 
 				// 下载
@@ -2706,7 +2898,7 @@
 				outlineColorRow.hidden = !state.outlineEnabled;
 
 				applySplit(50);
-
+				applyZoom();
 			})();
 			/* =========================================================
 			    19. Tab 切换
