@@ -1,0 +1,2726 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>像素化转换器 - 宅爷的工具箱</title>
+
+		<link rel="icon" href="https://zhaijifu67.github.io/favicon.ico">
+		<link rel="stylesheet" href="../../assets/css/base.css">
+		<script src="../../assets/js/theme.js"></script>
+
+		<!-- ============================================================
+			 兜底样式：base.css 加载成功时由 JS 自动禁用
+			 ============================================================ -->
+		<style id="pxc-base-fallback">
+			:root {
+				--pxc-fb-bg: #ffffff;
+				--pxc-fb-fg: #1a1a1a;
+				--pxc-fb-muted: #6b7280;
+				--pxc-fb-border: #e5e7eb;
+				--pxc-fb-panel: #ffffff;
+			}
+
+			@media (prefers-color-scheme: dark) {
+				:root:not([data-theme="light"]) {
+					--pxc-fb-bg: #0f1115;
+					--pxc-fb-fg: #e5e7eb;
+					--pxc-fb-muted: #9ca3af;
+					--pxc-fb-border: #2a2f3a;
+					--pxc-fb-panel: #171a21;
+				}
+			}
+
+			[data-theme="dark"] {
+				--pxc-fb-bg: #0f1115;
+				--pxc-fb-fg: #e5e7eb;
+				--pxc-fb-muted: #9ca3af;
+				--pxc-fb-border: #2a2f3a;
+				--pxc-fb-panel: #171a21;
+			}
+
+			html {
+				-webkit-text-size-adjust: 100%;
+			}
+
+			body {
+				margin: 0;
+				font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC",
+					"Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+				line-height: 1.6;
+				color: var(--pxc-fb-fg);
+				background: var(--pxc-fb-bg);
+			}
+
+			.wrap {
+				max-width: 1200px;
+				margin: 0 auto;
+				padding: 24px 16px 72px;
+			}
+
+			.page-hero {
+				display: flex;
+				align-items: flex-start;
+				gap: 16px;
+				padding: 8px 0 28px;
+			}
+
+			.page-hero-icon {
+				font-size: 40px;
+				line-height: 1;
+			}
+
+			.page-hero h1 {
+				margin: 0 0 4px;
+				font-size: 26px;
+				line-height: 1.3;
+			}
+
+			.page-hero p {
+				margin: 0;
+				color: var(--pxc-fb-muted);
+				font-size: 14px;
+			}
+
+			.page-hero-tags {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 8px;
+				margin-top: 10px;
+			}
+
+			.page-hero-tag {
+				display: inline-block;
+				padding: 2px 10px;
+				font-size: 12px;
+				line-height: 1.8;
+				border-radius: 999px;
+				background: rgba(99, 102, 241, .12);
+				color: #4f46e5;
+			}
+
+			.panel {
+				background: var(--pxc-fb-panel);
+				border: 1px solid var(--pxc-fb-border);
+				border-radius: 12px;
+				padding: 20px;
+			}
+		</style>
+
+		<!-- ============================================================
+			 工具自身样式
+			 ============================================================ -->
+		<style id="pxc-app-styles">
+			:root {
+				--pxc-border: #e5e7eb;
+				--pxc-surface: #f3f4f6;
+				--pxc-input-bg: #ffffff;
+				--pxc-fg: #111827;
+				--pxc-muted: #6b7280;
+				--pxc-accent: #6366f1;
+				--pxc-accent-soft: rgba(99, 102, 241, .10);
+				--pxc-radius: 10px;
+			}
+
+			[data-theme="dark"] {
+				--pxc-border: #2a2f3a;
+				--pxc-surface: #1a1d24;
+				--pxc-input-bg: #12151b;
+				--pxc-fg: #e5e7eb;
+				--pxc-muted: #9ca3af;
+				--pxc-accent-soft: rgba(99, 102, 241, .18);
+			}
+
+			@media (prefers-color-scheme: dark) {
+				:root:not([data-theme="light"]) {
+					--pxc-border: #2a2f3a;
+					--pxc-surface: #1a1d24;
+					--pxc-input-bg: #12151b;
+					--pxc-fg: #e5e7eb;
+					--pxc-muted: #9ca3af;
+					--pxc-accent-soft: rgba(99, 102, 241, .18);
+				}
+			}
+
+			[hidden] {
+				display: none !important;
+			}
+
+			.pxc-grid {
+				display: grid;
+				grid-template-columns: minmax(0, 1fr) 340px;
+				gap: 20px;
+				align-items: start;
+			}
+
+			@media (max-width: 900px) {
+				.pxc-grid {
+					grid-template-columns: minmax(0, 1fr);
+				}
+			}
+
+			/* ---------- 预览区 ---------- */
+			.pxc-preview-panel {
+				display: flex;
+				flex-direction: column;
+				gap: 16px;
+			}
+
+			.pxc-dropzone {
+				position: relative;
+				border: 2px dashed var(--pxc-border);
+				border-radius: var(--pxc-radius);
+				padding: 56px 24px;
+				text-align: center;
+				cursor: pointer;
+				background: var(--pxc-accent-soft);
+				transition: border-color .2s, background .2s;
+			}
+
+			.pxc-dropzone:hover,
+			.pxc-dropzone.is-dragover {
+				border-color: var(--pxc-accent);
+				background: var(--pxc-accent-soft);
+			}
+
+			.pxc-dropzone-icon {
+				font-size: 44px;
+				line-height: 1;
+				margin-bottom: 12px;
+			}
+
+			.pxc-dropzone-title {
+				margin: 0 0 6px;
+				font-size: 15px;
+				font-weight: 600;
+			}
+
+			.pxc-muted {
+				margin: 0;
+				color: var(--pxc-muted);
+				font-size: 13px;
+			}
+
+			.pxc-preview-block {
+				display: flex;
+				flex-direction: column;
+				gap: 6px;
+				min-width: 0;
+			}
+
+			.pxc-block-label {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				font-size: 12px;
+				font-weight: 500;
+				color: var(--pxc-muted);
+			}
+
+			.pxc-canvas-wrap {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				min-height: 180px;
+				padding: 10px;
+				border-radius: var(--pxc-radius);
+				background: var(--pxc-surface);
+				overflow: auto;
+				background-image:
+					linear-gradient(45deg, rgba(0, 0, 0, .06) 25%, transparent 25%),
+					linear-gradient(-45deg, rgba(0, 0, 0, .06) 25%, transparent 25%),
+					linear-gradient(45deg, transparent 75%, rgba(0, 0, 0, .06) 75%),
+					linear-gradient(-45deg, transparent 75%, rgba(0, 0, 0, .06) 75%);
+				background-size: 16px 16px;
+				background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+			}
+
+			.pxc-canvas-wrap canvas {
+				display: block;
+				max-width: 100%;
+				height: auto;
+				border-radius: 4px;
+				image-rendering: pixelated;
+				image-rendering: crisp-edges;
+				box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
+			}
+
+			/* ---------- 对比视图（原图 / 结果叠加 + 可拖拽分割线） ---------- */
+			.pxc-compare-stage {
+				position: relative;
+				display: grid;
+				max-width: 100%;
+				line-height: 0;
+			}
+
+			.pxc-compare-stage>canvas {
+				grid-area: 1 / 1;
+				display: block;
+				max-width: 100%;
+				height: auto;
+				border-radius: 0;
+				image-rendering: pixelated;
+				image-rendering: crisp-edges;
+				box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
+			}
+
+			.pxc-compare-stage>canvas#originalPreview {
+				cursor: crosshair;
+			}
+
+			/* 上层为像素化结果，左侧被裁掉，露出下面的原图 */
+			.pxc-compare-stage>canvas.pxc-compare-top {
+				pointer-events: none;
+				clip-path: inset(0 0 0 var(--pxc-split, 50%));
+			}
+
+			.pxc-compare-handle {
+				position: absolute;
+				top: 0;
+				bottom: 0;
+				left: 50%;
+				width: 32px;
+				margin-left: -16px;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				cursor: col-resize;
+				touch-action: none;
+				z-index: 2;
+				outline: none;
+				-webkit-tap-highlight-color: transparent;
+			}
+
+			.pxc-compare-handle::before {
+				content: "";
+				position: absolute;
+				top: 0;
+				bottom: 0;
+				left: 50%;
+				width: 2px;
+				margin-left: -1px;
+				background: #fff;
+				box-shadow: 0 0 0 1px rgba(0, 0, 0, .35);
+				transition: background .15s;
+			}
+
+			.pxc-compare-handle:hover::before,
+			.pxc-compare-handle.is-dragging::before {
+				background: var(--pxc-accent);
+			}
+
+			.pxc-compare-grip {
+				position: relative;
+				z-index: 1;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				width: 28px;
+				height: 28px;
+				border-radius: 50%;
+				background: #fff;
+				color: #4b5563;
+				font-size: 13px;
+				line-height: 1;
+				user-select: none;
+				box-shadow: 0 1px 6px rgba(0, 0, 0, .35), 0 0 0 1px rgba(0, 0, 0, .08);
+				transition: transform .12s, box-shadow .12s;
+			}
+
+			.pxc-compare-handle:hover .pxc-compare-grip,
+			.pxc-compare-handle.is-dragging .pxc-compare-grip {
+				transform: scale(1.08);
+				box-shadow: 0 2px 10px rgba(0, 0, 0, .45), 0 0 0 3px var(--pxc-accent-soft);
+			}
+
+			.pxc-compare-handle:focus-visible .pxc-compare-grip {
+				box-shadow: 0 2px 10px rgba(0, 0, 0, .45), 0 0 0 3px var(--pxc-accent);
+			}
+
+			.pxc-canvas-info {
+				font-size: 12px;
+				color: var(--pxc-muted);
+				margin-top: 10px;
+				font-variant-numeric: tabular-nums;
+			}
+
+			.pxc-actions {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 10px;
+			}
+
+			.pxc-actions select.pxc-input {
+				width: auto;
+				min-width: 160px;
+				flex: 0 1 auto;
+			}
+
+			/* ---------- 按钮 ---------- */
+			.pxc-btn {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				gap: 6px;
+				padding: 10px 18px;
+				border-radius: var(--pxc-radius);
+				border: 1px solid transparent;
+				background: var(--pxc-accent);
+				color: #fff;
+				font: inherit;
+				font-size: 14px;
+				font-weight: 500;
+				line-height: 1.2;
+				cursor: pointer;
+				transition: opacity .15s, transform .08s;
+			}
+
+			.pxc-btn:hover:not(:disabled) {
+				opacity: .9;
+			}
+
+			.pxc-btn:active:not(:disabled) {
+				transform: scale(.98);
+			}
+
+			.pxc-btn:disabled {
+				opacity: .4;
+				cursor: not-allowed;
+			}
+
+			.pxc-btn-ghost {
+				background: transparent;
+				border-color: var(--pxc-border);
+				color: var(--pxc-fg);
+			}
+
+			.pxc-btn-sm {
+				padding: 7px 12px;
+				font-size: 13px;
+			}
+
+			/* ---------- 控制区 ---------- */
+			.pxc-controls {
+				display: flex;
+				flex-direction: column;
+				gap: 18px;
+			}
+
+			.pxc-section-title {
+				margin: 0;
+				font-size: 13px;
+				font-weight: 600;
+				letter-spacing: .04em;
+				text-transform: uppercase;
+				color: var(--pxc-muted);
+			}
+
+			.pxc-field {
+				display: flex;
+				flex-direction: column;
+				gap: 8px;
+				width: 100%;
+				min-width: 0;
+				margin-bottom: 16px;
+			}
+
+			.pxc-field-head {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 8px;
+				width: 100%;
+			}
+
+			.pxc-field label {
+				font-size: 14px;
+				font-weight: 500;
+				color: var(--pxc-fg);
+			}
+
+			.pxc-badge {
+				padding: 2px 9px;
+				border-radius: 999px;
+				background: var(--pxc-accent-soft);
+				color: var(--pxc-accent);
+				font-size: 12px;
+				font-weight: 600;
+				font-variant-numeric: tabular-nums;
+			}
+
+			.pxc-hint {
+				margin: 0;
+				font-size: 12px;
+				color: var(--pxc-muted);
+			}
+
+			.pxc-link-btn {
+				background: none;
+				border: 0;
+				padding: 0;
+				color: var(--pxc-accent);
+				font: inherit;
+				font-size: 12px;
+				cursor: pointer;
+				white-space: nowrap;
+			}
+
+			.pxc-link-btn:hover:not(:disabled) {
+				text-decoration: underline;
+			}
+
+			.pxc-link-btn:disabled {
+				color: var(--pxc-muted);
+				cursor: not-allowed;
+				opacity: .6;
+				text-decoration: none;
+			}
+
+			.pxc-divider {
+				border: 0;
+				border-top: 1px solid var(--pxc-border);
+				margin: 2px 0;
+			}
+
+			.pxc-input {
+				width: 100%;
+				box-sizing: border-box;
+				padding: 8px 10px;
+				border-radius: 8px;
+				border: 1px solid var(--pxc-border);
+				background: var(--pxc-input-bg);
+				color: var(--pxc-fg);
+				font: inherit;
+				font-size: 14px;
+			}
+
+			.pxc-input:focus {
+				outline: none;
+				border-color: var(--pxc-accent);
+				box-shadow: 0 0 0 3px var(--pxc-accent-soft);
+			}
+
+			.pxc-input:disabled {
+				opacity: .5;
+				cursor: not-allowed;
+			}
+
+			/* ---------- Range ---------- */
+			.pxc-controls .pxc-range {
+				-webkit-appearance: none;
+				appearance: none;
+				display: block;
+				width: 100% !important;
+				min-width: 0;
+				box-sizing: border-box;
+				height: 24px;
+				margin: 0;
+				padding: 0;
+				background: transparent;
+				cursor: pointer;
+			}
+
+			.pxc-controls .pxc-range:disabled {
+				opacity: .4;
+				cursor: not-allowed;
+			}
+
+			.pxc-controls .pxc-range::-webkit-slider-runnable-track {
+				height: 6px;
+				border-radius: 999px;
+				background: var(--pxc-border);
+			}
+
+			.pxc-controls .pxc-range::-webkit-slider-thumb {
+				-webkit-appearance: none;
+				appearance: none;
+				width: 18px;
+				height: 18px;
+				margin-top: -6px;
+				border-radius: 50%;
+				background: var(--pxc-accent);
+				border: 2px solid #fff;
+				box-sizing: border-box;
+				box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+			}
+
+			.pxc-controls .pxc-range::-moz-range-track {
+				height: 6px;
+				border-radius: 999px;
+				background: var(--pxc-border);
+			}
+
+			.pxc-controls .pxc-range::-moz-range-thumb {
+				width: 14px;
+				height: 14px;
+				border-radius: 50%;
+				background: var(--pxc-accent);
+				border: 2px solid #fff;
+				box-sizing: border-box;
+				box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+			}
+
+			.pxc-controls .pxc-range:focus {
+				outline: none;
+			}
+
+			.pxc-controls .pxc-range:focus::-webkit-slider-thumb {
+				box-shadow: 0 0 0 4px var(--pxc-accent-soft);
+			}
+
+			/* ---------- 标签页 ---------- */
+			.tabs {
+				display: flex;
+				gap: 4px;
+				border-bottom: 1px solid var(--border);
+				flex-wrap: wrap;
+			}
+
+			.tabs-panel {
+				--accent: var(--brand);
+				padding: 16px;
+				background: var(--surface);
+				border: 1px solid var(--border);
+				border-radius: var(--radius);
+				box-shadow: var(--shadow-1);
+				transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+				border-top: none;
+				border-radius: 0 0 var(--radius) var(--radius);
+			}
+
+			.tab-btn {
+				padding: 8px 16px;
+				border: 1px solid transparent;
+				border-bottom: none;
+				border-radius: 8px 8px 0 0;
+				background: transparent;
+				color: var(--muted);
+				font: inherit;
+				font-size: 14px;
+				cursor: pointer;
+				transition: color .15s, background .15s;
+			}
+
+			.tab-btn:hover {
+				color: var(--text);
+				background: var(--surface-2);
+			}
+
+			.tab-btn.active {
+				color: var(--brand);
+				background: var(--surface);
+				border-color: var(--border);
+				border-bottom-color: var(--surface);
+				margin-bottom: -1px;
+				font-weight: 600;
+			}
+
+			.tab-pane {
+				display: none;
+			}
+
+			.tab-pane.active {
+				display: block;
+			}
+
+			/* ---------- 分段按钮 ---------- */
+			.pxc-segmented {
+				display: flex;
+				border-radius: 8px;
+				border: 1px solid var(--pxc-border);
+				overflow: hidden;
+				background: var(--pxc-input-bg);
+			}
+
+			.pxc-segmented button {
+				flex: 1 1 0;
+				padding: 9px 8px;
+				border: 0;
+				background: transparent;
+				color: var(--pxc-muted);
+				font: inherit;
+				font-size: 13px;
+				font-weight: 500;
+				cursor: pointer;
+				transition: background .15s, color .15s;
+				white-space: nowrap;
+			}
+
+			.pxc-segmented button+button {
+				border-left: 1px solid var(--pxc-border);
+			}
+
+			.pxc-segmented button:hover:not(.is-active) {
+				background: var(--pxc-accent-soft);
+			}
+
+			.pxc-segmented button.is-active {
+				background: var(--pxc-accent);
+				color: #fff;
+			}
+
+			/* ---------- 开关 ---------- */
+			.pxc-switch {
+				position: relative;
+				display: inline-block;
+				width: 36px;
+				height: 20px;
+				flex-shrink: 0;
+			}
+
+			.pxc-switch input {
+				position: absolute;
+				opacity: 0;
+				width: 0;
+				height: 0;
+			}
+
+			.pxc-switch-slider {
+				position: absolute;
+				inset: 0;
+				border-radius: 999px;
+				background: var(--pxc-border);
+				cursor: pointer;
+				transition: background .15s;
+			}
+
+			.pxc-switch-slider::before {
+				content: "";
+				position: absolute;
+				width: 14px;
+				height: 14px;
+				left: 3px;
+				top: 3px;
+				border-radius: 50%;
+				background: #fff;
+				box-shadow: 0 1px 2px rgba(0, 0, 0, .3);
+				transition: transform .15s;
+			}
+
+			.pxc-switch input:checked+.pxc-switch-slider {
+				background: var(--pxc-accent);
+			}
+
+			.pxc-switch input:checked+.pxc-switch-slider::before {
+				transform: translateX(16px);
+			}
+
+			.pxc-switch input:focus-visible+.pxc-switch-slider {
+				box-shadow: 0 0 0 3px var(--pxc-accent-soft);
+			}
+
+			/* ---------- 网格输入 ---------- */
+			.pxc-grid-inputs {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+			}
+
+			.pxc-grid-inputs input[type="number"] {
+				flex: 1 1 0;
+				min-width: 0;
+				text-align: center;
+				font-variant-numeric: tabular-nums;
+			}
+
+			.pxc-grid-inputs span {
+				color: var(--pxc-muted);
+				font-size: 14px;
+				flex: 0 0 auto;
+			}
+
+			.pxc-check {
+				display: inline-flex;
+				align-items: center;
+				gap: 7px;
+				font-size: 13px;
+				color: var(--pxc-muted);
+				cursor: pointer;
+				user-select: none;
+			}
+
+			.pxc-check input {
+				accent-color: var(--pxc-accent);
+				cursor: pointer;
+				margin: 0;
+			}
+
+			/* ---------- 预设调色板列表（竖向滚动） ---------- */
+			.pxc-preset-list {
+				display: flex;
+				flex-direction: column;
+				gap: 6px;
+				max-height: 235px;
+				overflow-y: auto;
+				padding-right: 6px;
+				scrollbar-width: thin;
+				scrollbar-color: var(--pxc-border) transparent;
+			}
+
+			.pxc-preset-list::-webkit-scrollbar {
+				width: 6px;
+			}
+
+			.pxc-preset-list::-webkit-scrollbar-track {
+				background: transparent;
+			}
+
+			.pxc-preset-list::-webkit-scrollbar-thumb {
+				background: var(--pxc-border);
+				border-radius: 3px;
+			}
+
+			.pxc-preset-list::-webkit-scrollbar-thumb:hover {
+				background: var(--pxc-muted);
+			}
+
+			.pxc-preset {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				padding: 7px 10px;
+				border-radius: 8px;
+				border: 1px solid var(--pxc-border);
+				background: var(--pxc-input-bg);
+				color: var(--pxc-fg);
+				font: inherit;
+				font-size: 13px;
+				cursor: pointer;
+				text-align: left;
+				box-sizing: border-box;
+				transition: border-color .15s, background .15s;
+				flex-shrink: 0;
+			}
+
+			.pxc-preset:hover {
+				border-color: var(--pxc-accent);
+			}
+
+			.pxc-preset.is-active {
+				border-color: var(--pxc-accent);
+				background: var(--pxc-accent-soft);
+			}
+
+			.pxc-preset-name {
+				flex: 0 0 auto;
+				font-weight: 500;
+				white-space: nowrap;
+			}
+
+			.pxc-preset-strip {
+				display: flex;
+				flex: 1 1 auto;
+				height: 18px;
+				min-width: 0;
+				border-radius: 4px;
+				overflow: hidden;
+				border: 1px solid rgba(0, 0, 0, .12);
+			}
+
+			.pxc-preset-strip i {
+				flex: 1 1 0;
+				display: block;
+				min-width: 0;
+				height: 100%;
+			}
+
+			/* ---------- 色板 ---------- */
+			.pxc-swatches {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 6px;
+				min-height: 50px;
+				padding: 8px;
+				border-radius: var(--pxc-radius);
+				border: 1px solid var(--pxc-border);
+				background: var(--pxc-input-bg);
+			}
+
+			.pxc-swatch {
+				position: relative;
+				width: 34px;
+				height: 34px;
+				padding: 0;
+				border-radius: 7px;
+				border: 1px solid rgba(0, 0, 0, .18);
+				cursor: pointer;
+				transition: transform .12s;
+				overflow: hidden;
+			}
+
+			.pxc-swatch:hover {
+				transform: scale(1.08);
+				z-index: 2;
+			}
+
+			.pxc-swatch::after {
+				content: "×";
+				position: absolute;
+				inset: 0;
+				display: grid;
+				place-items: center;
+				border-radius: 6px;
+				background: rgba(0, 0, 0, .5);
+				color: #fff;
+				font-size: 16px;
+				line-height: 1;
+				opacity: 0;
+				transition: opacity .12s;
+			}
+
+			.pxc-swatch:hover::after {
+				opacity: 1;
+			}
+
+			/* 使用次数角标 */
+			.pxc-swatch-count {
+				position: absolute;
+				left: 0;
+				right: 0;
+				bottom: 0;
+				height: 13px;
+				line-height: 13px;
+				font-size: 9px;
+				text-align: center;
+				color: #fff;
+				background: rgba(0, 0, 0, .55);
+				font-variant-numeric: tabular-nums;
+				font-weight: 600;
+				pointer-events: none;
+				transition: opacity .12s;
+			}
+
+			.pxc-swatch:hover .pxc-swatch-count {
+				opacity: 0;
+			}
+
+			.pxc-swatch-count.is-zero {
+				background: rgba(239, 68, 68, .78);
+			}
+
+			/* 最近删除：点击恢复 */
+			.pxc-swatches.pxc-recent {
+				min-height: 46px;
+			}
+
+			.pxc-swatch.is-restore::after {
+				content: "↺";
+				background: rgba(0, 0, 0, .45);
+				font-size: 16px;
+			}
+
+			.pxc-swatch.is-restore .pxc-swatch-count {
+				display: none;
+			}
+
+			.pxc-add-row {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+			}
+
+			.pxc-add-row input[type="color"] {
+				flex: 0 0 42px;
+				width: 42px;
+				height: 38px;
+				padding: 2px;
+				border: 1px solid var(--pxc-border);
+				border-radius: 8px;
+				background: var(--pxc-input-bg);
+				cursor: pointer;
+			}
+
+			.pxc-add-row input[type="number"].pxc-input {
+				flex: 0 0 68px;
+				width: 68px;
+			}
+
+			.pxc-add-row .pxc-btn {
+				flex: 0 0 auto;
+				white-space: nowrap;
+			}
+
+			.pxc-add-row #hexInput {
+				flex: 1 1 auto;
+				min-width: 0;
+				font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+			}
+
+			/* 取色闪烁反馈 */
+			@keyframes pxcFlash {
+				0% {
+					box-shadow: 0 0 0 0 var(--pxc-accent);
+				}
+
+				100% {
+					box-shadow: 0 0 0 6px transparent;
+				}
+			}
+
+			.pxc-flash {
+				animation: pxcFlash .45s ease-out;
+			}
+		</style>
+	</head>
+	<body>
+
+		<script src="../../assets/js/header.js"></script>
+
+		<main class="wrap">
+			<header class="page-hero">
+				<span class="page-hero-icon" aria-hidden="true">🔧</span>
+				<div>
+					<h1>像素化转换器</h1>
+					<p>上传图片，自定义调色板，一键生成像素画</p>
+					<div class="page-hero-tags">
+						<span class="page-hero-tag">像素化</span>
+						<span class="page-hero-tag">自定义调色板</span>
+						<span class="page-hero-tag">动漫描边</span>
+						<span class="page-hero-tag">多尺寸导出</span>
+					</div>
+				</div>
+			</header>
+
+			<div class="pxc-grid">
+				<!-- ==================== 预览区 ==================== -->
+				<section class="panel pxc-preview-panel">
+					<div class="pxc-dropzone" id="dropzone" style="width: 100%;">
+						<div class="pxc-dropzone-icon">🖼️</div>
+						<p class="pxc-dropzone-title">点击或拖拽图片到这里</p>
+						<p class="pxc-muted">支持 PNG / JPG / GIF / WEBP，也可以直接 Ctrl+V 粘贴</p>
+					</div>
+					<input type="file" accept="image/*" id="fileInput" hidden>
+
+					<div id="previewArea" hidden style="width: 100%;">
+						<div class="pxc-preview-block">
+							<div class="pxc-block-label">
+								<span>对比预览 · 左：原图（点击取色）｜右：像素化结果</span>
+								<span id="pickedHint" style="color: var(--pxc-accent);"></span>
+							</div>
+							<div class="pxc-canvas-wrap">
+								<div class="pxc-compare-stage" id="compareStage">
+									<canvas id="originalPreview"></canvas>
+									<canvas id="preview" class="pxc-compare-top" aria-hidden="true"></canvas>
+									<div class="pxc-compare-handle" id="compareHandle" role="slider" tabindex="0"
+										aria-label="对比分割线" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"
+										title="左右拖动对比原图与结果（双击复位）">
+										<span class="pxc-compare-grip" aria-hidden="true">↔</span>
+									</div>
+								</div>
+							</div>
+							<div class="pxc-canvas-info" id="canvasInfo"></div>
+						</div>
+					</div>
+
+					<div class="pxc-actions">
+						<select id="downloadScale" class="pxc-input" aria-label="下载尺寸" disabled>
+							<option value="original" selected>原图尺寸</option>
+							<option value="1">最小像素图（1 格 = 1 px）</option>
+							<option value="2">2× 放大</option>
+							<option value="3">3× 放大</option>
+							<option value="4">4× 放大</option>
+							<option value="6">6× 放大</option>
+							<option value="8">8× 放大</option>
+						</select>
+						<button type="button" class="pxc-btn" id="downloadBtn" disabled>⬇ 下载 PNG</button>
+						<button type="button" class="pxc-btn pxc-btn-ghost" id="resetBtn" disabled>↺ 换一张</button>
+					</div>
+				</section>
+
+				<section>
+					<!-- ==================== 控制区 ==================== -->
+					<div class="tabs" role="tablist">
+						<button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-pane-1"
+							onclick="switchTab('tab-pane-1')">🎨 调色板</button>
+						<button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-pane-2"
+							onclick="switchTab('tab-pane-2')">⚙️ 参数设置</button>
+					</div>
+					<div class="pxc-controls tabs-panel">
+
+						<!-- ===== Tab：调色板 ===== -->
+						<div class="tab-pane active" id="tab-pane-1" role="tabpanel">
+
+							<div class="pxc-field">
+								<label>预设调色板</label>
+								<div class="pxc-preset-list" id="presetList"></div>
+								<p class="pxc-hint" id="presetHint" hidden>当前使用自定义调色板</p>
+							</div>
+
+							<div class="pxc-field">
+								<div class="pxc-field-head">
+									<label>当前色彩</label>
+									<div style="display:flex;align-items:center;gap:8px;">
+										<button type="button" class="pxc-link-btn" id="removeUnusedBtn"
+											disabled>删除未使用</button>
+										<span class="pxc-badge" id="colorCount">0 色</span>
+									</div>
+								</div>
+								<div class="pxc-swatches" id="swatches"></div>
+								<p class="pxc-hint">数字为该颜色在像素画中使用的像素数，点击色块可移除</p>
+							</div>
+
+							<div class="pxc-field" id="recentDeletedField" hidden>
+								<div class="pxc-field-head">
+									<label>最近删除</label>
+									<button type="button" class="pxc-link-btn" id="clearDeletedBtn">清空</button>
+								</div>
+								<div class="pxc-swatches pxc-recent" id="recentSwatches"></div>
+								<p class="pxc-hint">点击色块可恢复</p>
+							</div>
+
+							<div class="pxc-field">
+								<label>添加颜色</label>
+								<div class="pxc-add-row">
+									<input type="color" id="colorPicker" value="#ff4757">
+									<input type="text" id="hexInput" class="pxc-input" value="#FF4757" maxlength="7"
+										spellcheck="false" autocomplete="off">
+									<button type="button" class="pxc-btn pxc-btn-sm" id="addColorBtn">添加</button>
+								</div>
+							</div>
+
+							<div class="pxc-field">
+								<label>自动提取</label>
+								<div class="pxc-add-row">
+									<input type="number" id="extractCount" class="pxc-input" value="8" min="2" max="32">
+									<button type="button" class="pxc-btn pxc-btn-sm pxc-btn-ghost" id="extractBtn">
+										从图片提取颜色
+									</button>
+								</div>
+								<p class="pxc-hint">使用 k-means 聚类提取图片主色调</p>
+							</div>
+
+						</div>
+
+						<!-- ===== Tab：参数设置 ===== -->
+						<div class="tab-pane" id="tab-pane-2" role="tabpanel">
+
+							<div class="pxc-field">
+								<label>采样方式</label>
+								<div class="pxc-segmented" id="sampleModeSegment">
+									<button type="button" data-mode="block" class="is-active">按像素块大小</button>
+									<button type="button" data-mode="grid">按目标网格</button>
+								</div>
+							</div>
+
+							<div class="pxc-field" id="blockModeField">
+								<div class="pxc-field-head">
+									<label for="blockSize">像素块大小</label>
+									<span class="pxc-badge" id="blockSizeValue">8 px</span>
+								</div>
+								<input type="range" class="pxc-range" id="blockSize" min="1" max="64" value="8">
+								<p class="pxc-hint">数值越大，像素块越粗，细节越少</p>
+							</div>
+
+							<div class="pxc-field" id="gridModeField" hidden>
+								<div class="pxc-field-head">
+									<label>目标网格</label>
+									<span class="pxc-badge" id="gridValue">64 × 64</span>
+								</div>
+								<div class="pxc-grid-inputs">
+									<input type="number" id="gridWidth" class="pxc-input" min="1" max="512" value="64"
+										aria-label="网格宽度">
+									<span>×</span>
+									<input type="number" id="gridHeight" class="pxc-input" min="1" max="512" value="64"
+										aria-label="网格高度">
+								</div>
+								<label class="pxc-check">
+									<input type="checkbox" id="lockAspect" checked>
+									<span>锁定宽高比（按原图）</span>
+								</label>
+								<p class="pxc-hint">指定输出像素画的列数与行数</p>
+							</div>
+
+							<div class="pxc-field">
+								<div class="pxc-field-head">
+									<label for="dither">抖动强度</label>
+									<div style="display:flex;align-items:center;gap:8px;">
+										<span class="pxc-badge" id="ditherValue">15%</span>
+										<label class="pxc-switch" title="启用 / 关闭抖动">
+											<input type="checkbox" id="ditherEnabled" checked>
+											<span class="pxc-switch-slider"></span>
+										</label>
+									</div>
+								</div>
+								<input type="range" class="pxc-range" id="dither" min="0" max="100" value="15">
+								<p class="pxc-hint">Floyd–Steinberg 误差扩散，用有限色彩模拟过渡</p>
+							</div>
+
+							<!-- ===== 新增：动漫描边 ===== -->
+							<div class="pxc-field">
+								<div class="pxc-field-head">
+									<label for="outline">动漫描边</label>
+									<div style="display:flex;align-items:center;gap:8px;">
+										<span class="pxc-badge" id="outlineValue">关闭</span>
+										<label class="pxc-switch" title="启用 / 关闭描边">
+											<input type="checkbox" id="outlineEnabled">
+											<span class="pxc-switch-slider"></span>
+										</label>
+									</div>
+								</div>
+								<input type="range" class="pxc-range" id="outline" min="1" max="100" value="50"
+									disabled>
+								<div class="pxc-add-row" id="outlineColorRow" hidden>
+									<input type="color" id="outlineColor" value="#000000" aria-label="描边颜色">
+									<span class="pxc-hint" style="margin:0;">描边颜色</span>
+								</div>
+								<p class="pxc-hint">Sobel 边缘检测后把区域轮廓描黑，做出动漫 / 赛璐璐风格的画面</p>
+							</div>
+
+						</div>
+					</div>
+				</section>
+			</div>
+		</main>
+
+		<script>
+			(function() {
+				'use strict';
+
+				/* =========================================================
+				   1. 兜底样式开关
+				   ========================================================= */
+				function baseCssLoaded() {
+					var links = document.querySelectorAll('link[rel="stylesheet"]');
+					for (var i = 0; i < links.length; i++) {
+						var link = links[i];
+						if (!link.href || !/\/assets\/css\/base\.css(\?|#|$)/.test(link.href)) continue;
+						var sheet = link.sheet;
+						if (!sheet) return false;
+						try {
+							return !!(sheet.cssRules && sheet.cssRules.length);
+						} catch (e) {
+							return true;
+						}
+					}
+					return false;
+				}
+
+				window.addEventListener('load', function() {
+					if (baseCssLoaded()) {
+						var fb = document.getElementById('pxc-base-fallback');
+						if (fb) fb.disabled = true;
+					}
+				});
+
+				/* =========================================================
+				   2. 常量与工具函数
+				   ========================================================= */
+				var PRESETS = {
+					sweetie: [
+						'#1A1C2C', '#5D275D', '#B13E53', '#EF7D57', '#FFCD75', '#A7F070', '#38B764', '#257179',
+						'#29366F', '#3B5DC9', '#41A6F6', '#73EFF7', '#F4F4F4', '#94B0C2', '#566C86', '#333C57'
+					],
+					a64: [
+						'#000000', '#313A91', '#4C3435', '#B14863', '#485454', '#7655A2', '#92562B', '#8385CF',
+						'#808078', '#509450', '#CD9373', '#8FBFD5', '#9CABB1', '#BBC840', '#9CCC47', '#EDE6C8'
+					],
+					pico8: [
+						'#000000', '#1D2B53', '#7E2553', '#008751', '#AB5236', '#5F574F', '#C2C3C7', '#FFF1E8',
+						'#FF004D', '#FFA300', '#FFEC27', '#00E436', '#29ADFF', '#83769C', '#FF77A8', '#FFCCAA'
+					],
+					gray4: ['#000000', '#555555', '#AAAAAA', '#FFFFFF'],
+					bw: ['#000000', '#FFFFFF'],
+					/* ============ 通用像素艺术调色板 ============ */
+					slso8: ['#0D2B45', '#203C56', '#544E68', '#8D697A', '#D08159', '#FFAA5E', '#FFD4A3', '#FFECD6'],
+					nyx8: ['#08141E', '#0F2A3F', '#20394F', '#3D556E', '#7A8A99', '#A3B3BF', '#D6D6D6', '#F6D6BD'],
+					steamlords: [
+						'#170E19', '#213B25', '#2F213B', '#3A604A', '#3B2137', '#433A60', '#4F5277', '#4F7754',
+						'#557064', '#603B3A', '#65738C', '#775C4F', '#77744F', '#7C94A1', '#A0B9BA', '#A19F7C',
+						'#C0D1CC'
+					],
+					vinik24: [
+						'#000000', '#433455', '#5D6872', '#6E6962', '#387080', '#416AA3', '#557064', '#68ACA9',
+						'#666092', '#6F6776', '#6EAA78', '#7CA1C0', '#7E9E99', '#8B5580', '#8D6268', '#93A167',
+						'#9A4F50', '#9A9A97', '#9D9F7F', '#A593A5', '#BE955C', '#C28D75', '#C38890', '#C5CCB8'
+					],
+					endesga32: [
+						'#BE4A2F', '#D77643', '#EAD4AA', '#E4A672', '#B86F50', '#733E39', '#3E2731', '#A22633',
+						'#E43B44', '#F77622', '#FEAE34', '#FEE761', '#63C74D', '#3E8948', '#265C42', '#193C3E',
+						'#124E89', '#0099DB', '#2CE8F5', '#FFFFFF', '#C0CBDC', '#8B9BB4', '#5A6988', '#3A4466',
+						'#262B44', '#181425', '#FF0044', '#68386C', '#B55088', '#F6757A', '#E8B796', '#C28569'
+					],
+					dawnbringer16: [
+						'#140C1C', '#442434', '#30346D', '#4E4A4E', '#854C30', '#346524', '#D04648', '#757161',
+						'#597DCE', '#D27D2C', '#8595A1', '#6DAA2C', '#D2AA99', '#6DC2CA', '#DAD45E', '#DEEED6'
+					],
+					dawnbringer32: [
+						'#000000', '#222034', '#45283C', '#663931', '#8F563B', '#DF7126', '#D9A066', '#EEC39A',
+						'#FBF236', '#99E550', '#6ABE30', '#37946E', '#4B692F', '#524B24', '#323C39', '#3F3F74',
+						'#306082', '#5B6EE1', '#639BFF', '#5FCDE4', '#CBDBFC', '#FFFFFF', '#9BADB7', '#847E87',
+						'#696A6A', '#595652', '#76428A', '#AC3232', '#D95763', '#D77BBA', '#8F974A', '#8A6F30'
+					],
+					arne16: [
+						'#000000', '#9D9D9D', '#FFFFFF', '#BE2633', '#E06F8B', '#493C2B', '#A46422', '#EB8931',
+						'#F7E26B', '#2F484E', '#44891A', '#A3CE27', '#1B2632', '#005784', '#31A2F2', '#B2DCEF'
+					],
+					resurrect64: [
+						'#2E222F', '#3E3546', '#625565', '#966C6C', '#AB947A', '#694F62', '#7F708A', '#9BABB2',
+						'#C7DCD0', '#FFFFFF', '#6E2727', '#B33831', '#EA4F36', '#F57D4A', '#AE2334', '#E83B3B',
+						'#FB6B1D', '#F79617', '#F9C22B', '#7A3045', '#9E4539', '#CD683D', '#E6904E', '#FBB954',
+						'#4C3E24', '#676633', '#A2A947', '#D5E04B', '#FBFF86', '#165A4C', '#239063', '#1EBC73',
+						'#91DB69', '#CDDF6C', '#313638', '#374E4A', '#547E64', '#92A984', '#B2BA90', '#0B5E65',
+						'#0B8A8F', '#0EAF9B', '#30E1B9', '#8FF8E2', '#323353', '#484A77', '#4D65B4', '#4D9BE6',
+						'#8FD3FF', '#45293F', '#6B3E75', '#905EA9', '#A884F3', '#EAADED', '#753C54', '#A24B6F',
+						'#CF657F', '#ED8099', '#831C5D', '#C32454', '#F04F78', '#F68181', '#FCA790', '#FDCBB0'
+					],
+					/* ============ 复古硬件 ============ */
+					c64: [
+						'#000000', '#FFFFFF', '#880000', '#AAFFEE', '#CC44CC', '#00CC55', '#0000AA', '#EEEE77',
+						'#DD8855', '#664400', '#FF7777', '#333333', '#777777', '#AAFF66', '#0088FF', '#BBBBBB'
+					],
+					cga16: [
+						'#000000', '#0000AA', '#00AA00', '#00AAAA', '#AA0000', '#AA00AA', '#AA5500', '#AAAAAA',
+						'#555555', '#5555FF', '#55FF55', '#55FFFF', '#FF5555', '#FF55FF', '#FFFF55', '#FFFFFF'
+					],
+					zxspectrum: [
+						'#000000', '#0000D7', '#D70000', '#D700D7', '#00D700', '#00D7D7', '#D7D700', '#D7D7D7',
+						'#0000FF', '#FF0000', '#FF00FF', '#00FF00', '#00FFFF', '#FFFF00', '#FFFFFF'
+					],
+					gameboypocket: ['#081820', '#346856', '#88C070', '#E0F8D0'],
+					virtualboy: ['#000000', '#5A0000', '#B00000', '#FF2B2B'],
+					teletext: ['#000000', '#FF0000', '#00FF00', '#FFFF00', '#0000FF', '#FF00FF', '#00FFFF', '#FFFFFF'],
+					/* ============ 编辑器 / 主题色 ============ */
+					solarized: ['#002B36', '#073642', '#586E75', '#657B83', '#839496', '#93A1A1', '#EEE8D5', '#FDF6E3'],
+					gruvbox: [
+						'#282828', '#3C3836', '#504945', '#665C54', '#7C6F64', '#928374', '#A89984', '#BDAE93',
+						'#D5C4A1', '#EBDBB2', '#FBF1C7'
+					],
+					gruvboxAccent: ['#FB4934', '#FE8019', '#FABD2F', '#B8BB26', '#8EC07C', '#83A598', '#D3869B'],
+					nord: ['#2E3440', '#3B4252', '#434C5E', '#4C566A', '#616E88', '#7B88A1', '#8FA1B3', '#A3B3C4',
+						'#D8DEE9', '#E5E9F0', '#ECEFF4'
+					],
+					dracula: [
+						'#191A21', '#21222C', '#282A36', '#343746', '#44475A', '#6272A4', '#8BE9FD', '#BD93F9',
+						'#FF79C6', '#50FA7B', '#F1FA8C', '#FFB86C', '#FF5555', '#F8F8F2'
+					],
+					onedark: ['#282C34', '#353B45', '#3E4451', '#545862', '#565C64', '#ABB2BF', '#B6BDCA', '#C8CCD4',
+						'#E6E6E6'
+					],
+					catppuccinMocha: [
+						'#11111B', '#181825', '#1E1E2E', '#313244', '#45475A', '#585B70', '#6C7086', '#7F849C',
+						'#9399B2', '#A6ADC8', '#BAC2DE', '#CDD6F4', '#F5E0DC'
+					],
+					tokyonight: [
+						'#16161E', '#1A1B26', '#1F2335', '#24283B', '#292E42', '#3B4261', '#414868', '#545C7E',
+						'#565F89', '#737AA2', '#9099B2', '#A9B1D6', '#C0CAF5'
+					],
+					monokai: [
+						'#272822', '#383830', '#49483E', '#75715E', '#A59F85', '#F8F8F2', '#F92672', '#FD971F',
+						'#F4BF75', '#A6E22E', '#A1EFE4', '#66D9EF', '#AE81FF'
+					],
+					/* ============ 灰阶 ============ */
+					gray8: ['#000000', '#242424', '#484848', '#6D6D6D', '#919191', '#B6B6B6', '#DADADA', '#FFFFFF'],
+					gray16: [
+						'#000000', '#111111', '#222222', '#333333', '#444444', '#555555', '#666666', '#777777',
+						'#888888', '#999999', '#AAAAAA', '#BBBBBB', '#CCCCCC', '#DDDDDD', '#EEEEEE', '#FFFFFF'
+					],
+					/* ============ 连续色图（渐变映射效果最佳） ============ */
+					viridis: ['#440154', '#46327E', '#365C8D', '#277F8E', '#1FA187', '#4AC16D', '#A0DA39', '#FDE725'],
+					magma: [
+						'#000004', '#180F3D', '#440F76', '#721F81', '#9E2F7F', '#CD4071', '#F1605D', '#FD9668',
+						'#FEC98D', '#FCFDBF'
+					],
+					inferno: [
+						'#000004', '#1B0C41', '#4A0C6B', '#781C6D', '#A52C60', '#CF4446', '#ED6925', '#FB9B06',
+						'#F7D13D', '#FCFFA4'
+					],
+					plasma: [
+						'#0D0887', '#46039F', '#7201A8', '#9C179E', '#BD3786', '#D8576B', '#ED7953', '#FB9F3A',
+						'#FDCA26', '#F0F921'
+					],
+					turbo: [
+						'#30123B', '#4145AB', '#4675ED', '#39A2FC', '#1BCFD4', '#24ECA6', '#61FC6C', '#A4FC3B',
+						'#D1E834', '#F3C63A', '#FE9B2D', '#F36315', '#CB2A04', '#7A0403'
+					],
+					/* ============ 手工渐变 ============ */
+					fire: ['#000000', '#4A0E0E', '#9C1C1C', '#D63A1A', '#F07D1E', '#F8C73A', '#FFF5B8'],
+					ice: ['#0B1026', '#123B6B', '#1F6FB2', '#3FA9E0', '#8FE0F5', '#E8FBFF'],
+					sepia: ['#1B0F04', '#3D2410', '#6B4423', '#9C6B3C', '#C9A06A', '#E8D5B0', '#FDF6E3'],
+					neon: ['#0D0221', '#3B0F6F', '#8E1CC4', '#FF2FA0', '#FF6B35', '#FFD93D'],
+					forest: ['#0B1A0F', '#1E3B23', '#3A6B3E', '#6E9C52', '#A8C46A', '#DCE8A0'],
+					candy: ['#2A1039', '#6B2A7A', '#B7459E', '#F06BA0', '#FFB3C1', '#FFE8E0'],
+					gameboy: ['#0F380F', '#306230', '#8BAC0F', '#9BBC0F'],
+				};
+
+				var MAX_SOURCE_DIM = 2048;
+				var MAX_GRID_DIM = 1600;
+				var GRID_INPUT_MAX = 512;
+				var ALPHA_THRESHOLD = 128;
+				var CROP_ALPHA_MIN = 8;
+				var MAX_RECENT_DELETED = 8;
+
+				function $(sel, ctx) {
+					return (ctx || document).querySelector(sel);
+				}
+
+				function clamp255(v) {
+					return v < 0 ? 0 : (v > 255 ? 255 : v);
+				}
+
+				function clampInt(v, min, max) {
+					v = parseInt(v, 10);
+					if (isNaN(v)) return min;
+					return Math.max(min, Math.min(max, v));
+				}
+
+				function hexToRgb(hex) {
+					hex = String(hex).replace('#', '');
+					if (hex.length === 3) hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+					var n = parseInt(hex, 16);
+					if (isNaN(n)) return [0, 0, 0];
+					return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+				}
+
+				function rgbToHex(r, g, b) {
+					return '#' + [r, g, b].map(function(v) {
+						var s = clamp255(Math.round(v)).toString(16);
+						return s.length === 1 ? '0' + s : s;
+					}).join('').toUpperCase();
+				}
+
+				function normalizeHex(str) {
+					if (!str) return null;
+					str = String(str).trim().replace(/^#/, '');
+					if (/^[0-9a-f]{3}$/i.test(str)) {
+						str = str[0] + str[0] + str[1] + str[1] + str[2] + str[2];
+					}
+					if (!/^[0-9a-f]{6}$/i.test(str)) return null;
+					return '#' + str.toUpperCase();
+				}
+
+				function formatCount(n) {
+					if (n >= 1000000) {
+						return (n / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+					}
+					if (n >= 10000) {
+						return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
+					}
+					return String(n);
+				}
+
+				/* =========================================================
+				   3. 色彩距离（redmean 近似）
+				   ========================================================= */
+				function nearestIndex(r, g, b, palette) {
+					var best = 0,
+						bestD = Infinity;
+					for (var i = 0; i < palette.length; i++) {
+						var c = palette[i];
+						var rmean = (r + c[0]) >> 1;
+						var dr = r - c[0],
+							dg = g - c[1],
+							db = b - c[2];
+						var d = (((512 + rmean) * dr * dr) >> 8) + (dg * dg << 2) + (((767 - rmean) * db * db) >> 8);
+						if (d < bestD) {
+							bestD = d;
+							best = i;
+						}
+					}
+					return best;
+				}
+
+				/* =========================================================
+				   4. 3D LUT 加速查找
+				   ========================================================= */
+				var LUT_BITS = 6;
+				var LUT_SIZE = 1 << LUT_BITS;
+				var LUT_SHIFT = 8 - LUT_BITS;
+				var LUT_MASK = LUT_SIZE - 1;
+				var lutCache = {
+					key: null,
+					data: null
+				};
+
+				function buildLUT(palette) {
+					var key = palette.map(function(c) {
+						return c[0] + ',' + c[1] + ',' + c[2];
+					}).join(';');
+					if (lutCache.key === key) return lutCache.data;
+
+					var lut = new Uint8Array(LUT_SIZE * LUT_SIZE * LUT_SIZE);
+					var step = 255 / (LUT_SIZE - 1);
+					var p = 0;
+					for (var r = 0; r < LUT_SIZE; r++) {
+						var rr = Math.round(r * step);
+						for (var g = 0; g < LUT_SIZE; g++) {
+							var gg = Math.round(g * step);
+							for (var b = 0; b < LUT_SIZE; b++) {
+								lut[p++] = nearestIndex(rr, gg, Math.round(b * step), palette);
+							}
+						}
+					}
+					lutCache = {
+						key: key,
+						data: lut
+					};
+					return lut;
+				}
+
+				function lutLookup(lut, r, g, b) {
+					var ri = (r >> LUT_SHIFT) & LUT_MASK;
+					var gi = (g >> LUT_SHIFT) & LUT_MASK;
+					var bi = (b >> LUT_SHIFT) & LUT_MASK;
+					return lut[(ri << (LUT_BITS * 2)) | (gi << LUT_BITS) | bi];
+				}
+
+				/* =========================================================
+				   5. Alpha 二值化 + 量化 + 抖动（返回每个颜色的使用次数）
+				   ========================================================= */
+				function thresholdAlpha(imgData, threshold) {
+					var d = imgData.data;
+					for (var i = 3; i < d.length; i += 4) {
+						d[i] = d[i] >= threshold ? 255 : 0;
+					}
+				}
+
+				function quantizeImage(imgData, palette, ditherStrength) {
+					var data = imgData.data;
+					var w = imgData.width,
+						h = imgData.height;
+					var n = w * h;
+					var lut = buildLUT(palette);
+					var counts = new Uint32Array(palette.length);
+
+					/* ---- 无抖动 ---- */
+					if (ditherStrength <= 0.001) {
+						for (var i = 0; i < n; i++) {
+							var o = i << 2;
+							if (data[o + 3] === 0) continue;
+							var idx = lutLookup(lut, data[o], data[o + 1], data[o + 2]);
+							var c = palette[idx];
+							data[o] = c[0];
+							data[o + 1] = c[1];
+							data[o + 2] = c[2];
+							counts[idx]++;
+						}
+						return counts;
+					}
+
+					/* ---- Floyd–Steinberg 误差扩散 ---- */
+					var buf = new Float32Array(n * 3);
+					for (var j = 0; j < n; j++) {
+						var oj = j << 2;
+						buf[j * 3] = data[oj];
+						buf[j * 3 + 1] = data[oj + 1];
+						buf[j * 3 + 2] = data[oj + 2];
+					}
+
+					var k = ditherStrength;
+
+					for (var y = 0; y < h; y++) {
+						for (var x = 0; x < w; x++) {
+							var p = y * w + x;
+							var b3 = p * 3;
+							var o2 = p << 2;
+
+							if (data[o2 + 3] === 0) continue;
+
+							var r = clamp255(buf[b3]);
+							var g = clamp255(buf[b3 + 1]);
+							var b = clamp255(buf[b3 + 2]);
+
+							var id = lutLookup(lut, r, g, b);
+							var col = palette[id];
+
+							data[o2] = col[0];
+							data[o2 + 1] = col[1];
+							data[o2 + 2] = col[2];
+							counts[id]++;
+
+							var er = (r - col[0]) * k;
+							var eg = (g - col[1]) * k;
+							var eb = (b - col[2]) * k;
+
+							var q;
+							if (x + 1 < w && data[(p + 1) * 4 + 3] !== 0) {
+								q = (p + 1) * 3;
+								buf[q] += er * 0.4375;
+								buf[q + 1] += eg * 0.4375;
+								buf[q + 2] += eb * 0.4375;
+							}
+							if (y + 1 < h) {
+								if (x > 0 && data[(p + w - 1) * 4 + 3] !== 0) {
+									q = (p + w - 1) * 3;
+									buf[q] += er * 0.1875;
+									buf[q + 1] += eg * 0.1875;
+									buf[q + 2] += eb * 0.1875;
+								}
+								if (data[(p + w) * 4 + 3] !== 0) {
+									q = (p + w) * 3;
+									buf[q] += er * 0.3125;
+									buf[q + 1] += eg * 0.3125;
+									buf[q + 2] += eb * 0.3125;
+								}
+								if (x + 1 < w && data[(p + w + 1) * 4 + 3] !== 0) {
+									q = (p + w + 1) * 3;
+									buf[q] += er * 0.0625;
+									buf[q + 1] += eg * 0.0625;
+									buf[q + 2] += eb * 0.0625;
+								}
+							}
+						}
+					}
+					return counts;
+				}
+
+				/* =========================================================
+				   5.5 动漫描边（Sobel 边缘检测）
+				   ========================================================= */
+				/**
+				 * 计算边缘掩码。
+				 * 在量化之前对缩小后的图像做 Sobel，避免抖动噪点干扰。
+				 * 透明像素会被当作"与中心像素同色"处理，防止透明边界产生假轮廓。
+				 */
+				function computeEdgeMask(imgData, strength) {
+					var w = imgData.width,
+						h = imgData.height;
+					var d = imgData.data;
+					var mask = new Uint8Array(w * h);
+					if (w < 3 || h < 3) return mask;
+
+					// strength: 1..100  ->  threshold: 约 510 .. 30
+					// 强度越高，阈值越低，检测到的边缘越多、描边越密
+					var threshold = 480 * Math.pow(1 - strength / 100, 1.6) + 30;
+					var thr2 = threshold * threshold;
+
+					var rowStride = w * 4;
+
+					for (var y = 1; y < h - 1; y++) {
+						var row = y * w;
+						for (var x = 1; x < w - 1; x++) {
+							var i = row + x;
+							var ci = i << 2;
+							if (d[ci + 3] === 0) continue; // 透明像素不描边
+
+							// 8 邻域像素索引
+							var i00 = ci - rowStride - 4,
+								i01 = ci - rowStride,
+								i02 = ci - rowStride + 4,
+								i10 = ci - 4,
+								i12 = ci + 4,
+								i20 = ci + rowStride - 4,
+								i21 = ci + rowStride,
+								i22 = ci + rowStride + 4;
+
+							var maxMag2 = 0;
+
+							for (var ch = 0; ch < 3; ch++) {
+								var c = d[ci + ch];
+								// 透明邻居回退为中心像素值，避免透明边界伪边缘
+								var v00 = d[i00 + 3] ? d[i00 + ch] : c;
+								var v01 = d[i01 + 3] ? d[i01 + ch] : c;
+								var v02 = d[i02 + 3] ? d[i02 + ch] : c;
+								var v10 = d[i10 + 3] ? d[i10 + ch] : c;
+								var v12 = d[i12 + 3] ? d[i12 + ch] : c;
+								var v20 = d[i20 + 3] ? d[i20 + ch] : c;
+								var v21 = d[i21 + 3] ? d[i21 + ch] : c;
+								var v22 = d[i22 + 3] ? d[i22 + ch] : c;
+
+								var gx = (v02 + 2 * v12 + v22) - (v00 + 2 * v10 + v20);
+								var gy = (v20 + 2 * v21 + v22) - (v00 + 2 * v01 + v02);
+								var m2 = gx * gx + gy * gy;
+								if (m2 > maxMag2) maxMag2 = m2;
+							}
+
+							if (maxMag2 > thr2) mask[i] = 1;
+						}
+					}
+					return mask;
+				}
+
+				/** 把掩码命中的像素涂成描边色（在量化之后调用） */
+				function applyOutline(imgData, mask, color) {
+					var d = imgData.data;
+					var n = imgData.width * imgData.height;
+					var cr = color[0],
+						cg = color[1],
+						cb = color[2];
+					for (var i = 0; i < n; i++) {
+						if (!mask[i]) continue;
+						var p = i << 2;
+						if (d[p + 3] === 0) continue;
+						d[p] = cr;
+						d[p + 1] = cg;
+						d[p + 2] = cb;
+					}
+				}
+
+				/* =========================================================
+				   6. k-means
+				   ========================================================= */
+				function kmeans(points, k) {
+					if (points.length <= k) return points.slice();
+
+					var centers = [points[(Math.random() * points.length) | 0].slice()];
+					while (centers.length < k) {
+						var dists = new Float64Array(points.length);
+						var total = 0;
+						for (var i = 0; i < points.length; i++) {
+							var p = points[i],
+								min = Infinity;
+							for (var c = 0; c < centers.length; c++) {
+								var cc = centers[c];
+								var dr = p[0] - cc[0],
+									dg = p[1] - cc[1],
+									db = p[2] - cc[2];
+								var d = dr * dr + dg * dg + db * db;
+								if (d < min) min = d;
+							}
+							dists[i] = min;
+							total += min;
+						}
+						if (total <= 0) break;
+						var rnd = Math.random() * total,
+							pick = 0;
+						for (var m = 0; m < points.length; m++) {
+							rnd -= dists[m];
+							if (rnd <= 0) {
+								pick = m;
+								break;
+							}
+						}
+						centers.push(points[pick].slice());
+					}
+
+					var assign = new Uint16Array(points.length);
+					var K = centers.length;
+
+					for (var iter = 0; iter < 12; iter++) {
+						for (var pi = 0; pi < points.length; pi++) {
+							var pt = points[pi];
+							var best = 0,
+								bestD = Infinity;
+							for (var cj = 0; cj < K; cj++) {
+								var ct = centers[cj];
+								var dr2 = pt[0] - ct[0],
+									dg2 = pt[1] - ct[1],
+									db2 = pt[2] - ct[2];
+								var d2 = dr2 * dr2 + dg2 * dg2 + db2 * db2;
+								if (d2 < bestD) {
+									bestD = d2;
+									best = cj;
+								}
+							}
+							assign[pi] = best;
+						}
+						var sums = [];
+						for (var s = 0; s < K; s++) sums.push([0, 0, 0, 0]);
+						for (var pj = 0; pj < points.length; pj++) {
+							var a = assign[pj],
+								pp = points[pj],
+								sm = sums[a];
+							sm[0] += pp[0];
+							sm[1] += pp[1];
+							sm[2] += pp[2];
+							sm[3]++;
+						}
+						for (var sj = 0; sj < K; sj++) {
+							var ss = sums[sj];
+							if (ss[3] > 0) {
+								centers[sj][0] = Math.round(ss[0] / ss[3]);
+								centers[sj][1] = Math.round(ss[1] / ss[3]);
+								centers[sj][2] = Math.round(ss[2] / ss[3]);
+							}
+						}
+					}
+					return centers;
+				}
+
+				/* =========================================================
+				   7. 状态与 DOM 引用
+				   ========================================================= */
+				var state = {
+					img: null,
+					imgName: 'image',
+					blockSize: 8,
+					dither: 0.15,
+					ditherEnabled: true,
+					sampleMode: 'block',
+					gridWidth: 0,
+					gridHeight: 0,
+					palette: PRESETS.sweetie.slice(),
+					currentPreset: 'sweetie',
+					recentDeleted: [],
+					paletteUsage: null,
+					lastSmall: null,
+					/* --- 新增：动漫描边 --- */
+					outlineEnabled: false,
+					outlineStrength: 50,
+					outlineColor: '#000000'
+				};
+
+				var srcCanvas = document.createElement('canvas');
+
+				var dropzone = $('#dropzone');
+				var fileInput = $('#fileInput');
+				var previewArea = $('#previewArea');
+				var originalPreview = $('#originalPreview');
+				var canvas = $('#preview');
+				var ctx2d = canvas.getContext('2d');
+				var canvasInfo = $('#canvasInfo');
+				var pickedHint = $('#pickedHint');
+				var downloadScale = $('#downloadScale');
+				var downloadBtn = $('#downloadBtn');
+				var resetBtn = $('#resetBtn');
+				var compareStage = $('#compareStage');
+				var compareHandle = $('#compareHandle');
+
+				var sampleModeSegment = $('#sampleModeSegment');
+				var blockModeField = $('#blockModeField');
+				var gridModeField = $('#gridModeField');
+				var blockSizeInput = $('#blockSize');
+				var blockSizeValue = $('#blockSizeValue');
+				var gridWidthInput = $('#gridWidth');
+				var gridHeightInput = $('#gridHeight');
+				var lockAspectInput = $('#lockAspect');
+				var gridValue = $('#gridValue');
+
+				var ditherInput = $('#dither');
+				var ditherValue = $('#ditherValue');
+				var ditherEnabledInput = $('#ditherEnabled');
+
+				/* --- 新增：描边相关 DOM --- */
+				var outlineInput = $('#outline');
+				var outlineValue = $('#outlineValue');
+				var outlineEnabledInput = $('#outlineEnabled');
+				var outlineColorInput = $('#outlineColor');
+				var outlineColorRow = $('#outlineColorRow');
+
+				var presetList = $('#presetList');
+				var presetHint = $('#presetHint');
+				var swatches = $('#swatches');
+				var colorCount = $('#colorCount');
+				var removeUnusedBtn = $('#removeUnusedBtn');
+				var recentDeletedField = $('#recentDeletedField');
+				var recentSwatches = $('#recentSwatches');
+				var clearDeletedBtn = $('#clearDeletedBtn');
+				var colorPicker = $('#colorPicker');
+				var hexInput = $('#hexInput');
+				var addColorBtn = $('#addColorBtn');
+				var extractCount = $('#extractCount');
+				var extractBtn = $('#extractBtn');
+
+				/* =========================================================
+				   8. 色板使用次数 UI
+				   ========================================================= */
+				function updateSwatchCounts() {
+					var usage = state.paletteUsage;
+					var valid = usage && usage.length === state.palette.length;
+					var children = swatches.children;
+
+					for (var i = 0; i < children.length; i++) {
+						var el = children[i];
+						var countEl = el.querySelector('.pxc-swatch-count');
+
+						if (!countEl) {
+							countEl = document.createElement('span');
+							countEl.className = 'pxc-swatch-count';
+							el.appendChild(countEl);
+						}
+
+						if (!valid) {
+							countEl.textContent = '';
+							countEl.hidden = true;
+							continue;
+						}
+
+						var c = usage[i];
+						countEl.textContent = formatCount(c);
+						countEl.hidden = false;
+						countEl.classList.toggle('is-zero', c === 0);
+					}
+				}
+
+				function updateRemoveUnusedBtn() {
+					var usage = state.paletteUsage;
+					if (!state.img || !usage || usage.length !== state.palette.length) {
+						removeUnusedBtn.disabled = true;
+						return;
+					}
+					var hasUnused = false;
+					for (var i = 0; i < usage.length; i++) {
+						if (usage[i] === 0) {
+							hasUnused = true;
+							break;
+						}
+					}
+					removeUnusedBtn.disabled = !hasUnused;
+				}
+
+				/* =========================================================
+				   9. 调色板 UI
+				   ========================================================= */
+				function syncPaletteUI() {
+					// 当前色彩
+					swatches.innerHTML = '';
+					state.palette.forEach(function(hex, i) {
+						var el = document.createElement('button');
+						el.type = 'button';
+						el.className = 'pxc-swatch';
+						el.style.background = hex;
+						el.title = hex + '（点击移除）';
+						el.setAttribute('aria-label', '移除颜色 ' + hex);
+						el.addEventListener('click', function() {
+							removeColorAt(i);
+						});
+						swatches.appendChild(el);
+					});
+					colorCount.textContent = state.palette.length + ' 色';
+
+					// 最近删除
+					recentSwatches.innerHTML = '';
+					state.recentDeleted.forEach(function(hex) {
+						var el = document.createElement('button');
+						el.type = 'button';
+						el.className = 'pxc-swatch is-restore';
+						el.style.background = hex;
+						el.title = hex + '（点击恢复）';
+						el.setAttribute('aria-label', '恢复颜色 ' + hex);
+						el.addEventListener('click', function() {
+							restoreColor(hex);
+						});
+						recentSwatches.appendChild(el);
+					});
+					recentDeletedField.hidden = state.recentDeleted.length === 0;
+
+					updateSwatchCounts();
+					updateRemoveUnusedBtn();
+				}
+
+				function buildPresetList() {
+					presetList.innerHTML = '';
+					Object.keys(PRESETS).forEach(function(id) {
+						var colors = PRESETS[id];
+
+						var btn = document.createElement('button');
+						btn.type = 'button';
+						btn.className = 'pxc-preset';
+						btn.dataset.presetId = id;
+
+						// 名称直接用 id
+						var name = document.createElement('span');
+						name.className = 'pxc-preset-name';
+						name.textContent = id;
+
+						// 色带保持不变
+						var strip = document.createElement('span');
+						strip.className = 'pxc-preset-strip';
+						colors.forEach(function(hex) {
+							var sw = document.createElement('i');
+							sw.style.background = hex;
+							strip.appendChild(sw);
+						});
+
+						btn.appendChild(name);
+						btn.appendChild(strip);
+
+						btn.addEventListener('click', function() {
+							state.palette = PRESETS[id].slice();
+							state.currentPreset = id;
+							syncPaletteUI();
+							updatePresetHighlight();
+							scheduleRender();
+						});
+
+						presetList.appendChild(btn);
+					});
+					updatePresetHighlight();
+				}
+
+				function updatePresetHighlight() {
+					var btns = presetList.querySelectorAll('.pxc-preset');
+					for (var i = 0; i < btns.length; i++) {
+						btns[i].classList.toggle('is-active', btns[i].dataset.presetId === state.currentPreset);
+					}
+					presetHint.hidden = state.currentPreset !== 'custom';
+				}
+
+				function pushRecentDeleted(hex) {
+					var ri = state.recentDeleted.indexOf(hex);
+					if (ri !== -1) state.recentDeleted.splice(ri, 1);
+					state.recentDeleted.unshift(hex);
+					if (state.recentDeleted.length > MAX_RECENT_DELETED) {
+						state.recentDeleted.length = MAX_RECENT_DELETED;
+					}
+				}
+
+				function removeColorAt(i) {
+					if (state.palette.length <= 1) return;
+					var removed = state.palette.splice(i, 1)[0];
+					pushRecentDeleted(removed);
+					state.currentPreset = 'custom';
+					syncPaletteUI();
+					updatePresetHighlight();
+					scheduleRender();
+				}
+
+				function restoreColor(hex) {
+					var ri = state.recentDeleted.indexOf(hex);
+					if (state.palette.indexOf(hex) === -1 && state.palette.length < 256) {
+						state.palette.push(hex);
+						state.currentPreset = 'custom';
+						updatePresetHighlight();
+						scheduleRender();
+					}
+					if (ri !== -1) state.recentDeleted.splice(ri, 1);
+					syncPaletteUI();
+				}
+
+				function addColor(hex) {
+					hex = normalizeHex(hex);
+					if (!hex) return false;
+					if (state.palette.indexOf(hex) !== -1) return false;
+					if (state.palette.length >= 256) return false;
+					state.palette.push(hex);
+					var ri = state.recentDeleted.indexOf(hex);
+					if (ri !== -1) state.recentDeleted.splice(ri, 1);
+					state.currentPreset = 'custom';
+					syncPaletteUI();
+					updatePresetHighlight();
+					scheduleRender();
+					return true;
+				}
+
+				function removeUnusedColors() {
+					if (!state.img) return;
+
+					// 确保使用次数基于当前调色板
+					render();
+
+					var usage = state.paletteUsage;
+					if (!usage || usage.length !== state.palette.length) return;
+
+					var newPalette = [];
+					var removed = [];
+					for (var i = 0; i < state.palette.length; i++) {
+						if (usage[i] > 0) newPalette.push(state.palette[i]);
+						else removed.push(state.palette[i]);
+					}
+
+					if (removed.length === 0) {
+						var orig = removeUnusedBtn.textContent;
+						removeUnusedBtn.textContent = '无未使用';
+						setTimeout(function() {
+							removeUnusedBtn.textContent = orig;
+						}, 1200);
+						return;
+					}
+
+					// 至少保留一个颜色
+					if (newPalette.length === 0) {
+						var keep = state.palette[0];
+						newPalette.push(keep);
+						var ri = removed.indexOf(keep);
+						if (ri !== -1) removed.splice(ri, 1);
+					}
+
+					removed.forEach(pushRecentDeleted);
+					state.palette = newPalette;
+					state.currentPreset = 'custom';
+					syncPaletteUI();
+					updatePresetHighlight();
+					render();
+				}
+
+				/* =========================================================
+				   10. 抖动 / 描边 开关
+				   ========================================================= */
+				function updateDitherLabel() {
+					if (!state.ditherEnabled) {
+						ditherValue.textContent = '关闭';
+					} else {
+						ditherValue.textContent = Math.round(state.dither * 100) + '%';
+					}
+				}
+
+				function updateOutlineLabel() {
+					outlineValue.textContent = state.outlineEnabled ? state.outlineStrength + '%' : '关闭';
+				}
+
+				/* =========================================================
+				   11. 图片处理（含透明边缘自动裁剪）
+				   ========================================================= */
+				function autoCropTransparent(cv) {
+					var w = cv.width,
+						h = cv.height;
+					if (!w || !h) return;
+
+					var c = cv.getContext('2d', {
+						willReadFrequently: true
+					});
+					var imgData;
+					try {
+						imgData = c.getImageData(0, 0, w, h);
+					} catch (e) {
+						return;
+					}
+					var d = imgData.data;
+
+					var minX = w,
+						minY = h,
+						maxX = -1,
+						maxY = -1;
+					var A = CROP_ALPHA_MIN;
+
+					for (var y = 0; y < h; y++) {
+						var row = y * w * 4;
+						for (var x = 0; x < w; x++) {
+							if (d[row + x * 4 + 3] > A) {
+								if (x < minX) minX = x;
+								if (x > maxX) maxX = x;
+								if (y < minY) minY = y;
+								if (y > maxY) maxY = y;
+							}
+						}
+					}
+
+					if (maxX < 0) return;
+					if (minX === 0 && minY === 0 && maxX === w - 1 && maxY === h - 1) return;
+
+					var cw = maxX - minX + 1;
+					var ch = maxY - minY + 1;
+
+					var tmp = document.createElement('canvas');
+					tmp.width = cw;
+					tmp.height = ch;
+					tmp.getContext('2d').drawImage(cv, minX, minY, cw, ch, 0, 0, cw, ch);
+
+					cv.width = cw;
+					cv.height = ch;
+					cv.getContext('2d').drawImage(tmp, 0, 0);
+				}
+
+				function prepareSource() {
+					var img = state.img;
+					var w = img.naturalWidth,
+						h = img.naturalHeight;
+					var scale = Math.min(1, MAX_SOURCE_DIM / Math.max(w, h));
+					w = Math.max(1, Math.round(w * scale));
+					h = Math.max(1, Math.round(h * scale));
+
+					srcCanvas.width = w;
+					srcCanvas.height = h;
+					var c = srcCanvas.getContext('2d', {
+						willReadFrequently: true
+					});
+					c.imageSmoothingEnabled = true;
+					c.imageSmoothingQuality = 'high';
+					c.clearRect(0, 0, w, h);
+					c.drawImage(img, 0, 0, w, h);
+
+					autoCropTransparent(srcCanvas);
+				}
+
+				function updateOriginalPreview() {
+					if (!srcCanvas.width || !srcCanvas.height) return;
+					originalPreview.width = srcCanvas.width;
+					originalPreview.height = srcCanvas.height;
+					var c = originalPreview.getContext('2d');
+					c.imageSmoothingEnabled = false;
+					c.clearRect(0, 0, originalPreview.width, originalPreview.height);
+					c.drawImage(srcCanvas, 0, 0);
+				}
+
+				function loadFile(file) {
+					if (!file || !/^image\//.test(file.type)) return;
+					var url = URL.createObjectURL(file);
+					var img = new Image();
+					img.onload = function() {
+						state.img = img;
+						state.imgName = String(file.name || 'image').replace(/\.[^.]+$/, '') || 'image';
+						URL.revokeObjectURL(url);
+						prepareSource();
+						onImageReady();
+					};
+					img.onerror = function() {
+						URL.revokeObjectURL(url);
+						alert('图片加载失败，请换一张试试');
+					};
+					img.src = url;
+				}
+
+				function onImageReady() {
+					dropzone.hidden = true;
+					previewArea.hidden = false;
+					downloadBtn.disabled = false;
+					downloadScale.disabled = false;
+					resetBtn.disabled = false;
+					pickedHint.textContent = '';
+
+					updateOriginalPreview();
+					resetGridToFit();
+					render();
+				}
+
+				/* =========================================================
+				   12. 网格计算与输入联动
+				   ========================================================= */
+				function resetGridToFit() {
+					if (!srcCanvas.width || !srcCanvas.height) return;
+					var bs = Math.max(1, state.blockSize);
+					var gw = Math.max(1, Math.round(srcCanvas.width / bs));
+					var gh = Math.max(1, Math.round(srcCanvas.height / bs));
+
+					var maxDim = GRID_INPUT_MAX;
+					var scale = Math.min(1, maxDim / Math.max(gw, gh));
+					gw = Math.max(1, Math.round(gw * scale));
+					gh = Math.max(1, Math.round(gh * scale));
+
+					state.gridWidth = gw;
+					state.gridHeight = gh;
+					gridWidthInput.value = gw;
+					gridHeightInput.value = gh;
+				}
+
+				function onGridWidthChange() {
+					var v = clampInt(gridWidthInput.value, 1, GRID_INPUT_MAX);
+					gridWidthInput.value = v;
+					state.gridWidth = v;
+					if (lockAspectInput.checked && srcCanvas.width > 0) {
+						var nh = Math.max(1, Math.round(v * srcCanvas.height / srcCanvas.width));
+						nh = Math.min(GRID_INPUT_MAX, nh);
+						state.gridHeight = nh;
+						gridHeightInput.value = nh;
+					}
+					scheduleRender();
+				}
+
+				function onGridHeightChange() {
+					var v = clampInt(gridHeightInput.value, 1, GRID_INPUT_MAX);
+					gridHeightInput.value = v;
+					state.gridHeight = v;
+					if (lockAspectInput.checked && srcCanvas.height > 0) {
+						var nw = Math.max(1, Math.round(v * srcCanvas.width / srcCanvas.height));
+						nw = Math.min(GRID_INPUT_MAX, nw);
+						state.gridWidth = nw;
+						gridWidthInput.value = nw;
+					}
+					scheduleRender();
+				}
+
+				/* =========================================================
+				   13. 渲染
+				   ========================================================= */
+				function computeGridSize() {
+					var srcW = srcCanvas.width,
+						srcH = srcCanvas.height;
+					var sw, sh;
+
+					if (state.sampleMode === 'block') {
+						var bs = Math.max(1, state.blockSize);
+						sw = Math.max(1, Math.round(srcW / bs));
+						sh = Math.max(1, Math.round(srcH / bs));
+					} else {
+						sw = Math.max(1, Math.round(state.gridWidth));
+						sh = Math.max(1, Math.round(state.gridHeight));
+					}
+
+					var gridScale = Math.min(1, MAX_GRID_DIM / Math.max(sw, sh));
+					if (gridScale < 1) {
+						sw = Math.max(1, Math.round(sw * gridScale));
+						sh = Math.max(1, Math.round(sh * gridScale));
+					}
+					return {
+						w: sw,
+						h: sh
+					};
+				}
+
+				function render() {
+					if (!state.img) return;
+
+					var g = computeGridSize();
+					var sw = g.w,
+						sh = g.h;
+
+					// ① 块平均：高质量缩放到小画布
+					var small = document.createElement('canvas');
+					small.width = sw;
+					small.height = sh;
+					var sctx = small.getContext('2d', {
+						willReadFrequently: true
+					});
+					sctx.imageSmoothingEnabled = true;
+					sctx.imageSmoothingQuality = 'high';
+					sctx.drawImage(srcCanvas, 0, 0, sw, sh);
+
+					var imgData = sctx.getImageData(0, 0, sw, sh);
+
+					// ② Alpha 二值化
+					thresholdAlpha(imgData, ALPHA_THRESHOLD);
+
+					// ③ 描边掩码：在量化前用原始像素计算，避免抖动噪点干扰
+					var outlineMask = state.outlineEnabled ?
+						computeEdgeMask(imgData, state.outlineStrength) : null;
+
+					// ④ 色彩量化 + 抖动，同时统计每个颜色的使用像素数
+					var palette = state.palette.map(hexToRgb);
+					if (palette.length === 0) palette = [
+						[0, 0, 0],
+						[255, 255, 255]
+					];
+					var ditherStrength = state.ditherEnabled ? state.dither : 0;
+					var counts = quantizeImage(imgData, palette, ditherStrength);
+					state.paletteUsage = counts;
+
+					// ⑤ 描边覆盖在量化结果之上
+					if (outlineMask) {
+						applyOutline(imgData, outlineMask, hexToRgb(state.outlineColor));
+					}
+
+					sctx.putImageData(imgData, 0, 0);
+
+					// ⑥ 最近邻放大回源尺寸（预览用）
+					canvas.width = srcCanvas.width;
+					canvas.height = srcCanvas.height;
+					ctx2d.imageSmoothingEnabled = false;
+					ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+					ctx2d.drawImage(small, 0, 0, canvas.width, canvas.height);
+
+					state.lastSmall = small;
+
+					if (state.sampleMode === 'grid') {
+						gridValue.textContent = sw + ' × ' + sh;
+					}
+
+					canvasInfo.textContent =
+						'像素网格 ' + sw + ' × ' + sh +
+						'　｜　预览 ' + canvas.width + ' × ' + canvas.height +
+						'　｜　调色板 ' + state.palette.length + ' 色' +
+						(state.outlineEnabled ? '　｜　描边 ' + state.outlineStrength + '%' : '');
+
+					// ⑦ 更新色板使用次数与按钮状态
+					updateSwatchCounts();
+					updateRemoveUnusedBtn();
+				}
+
+				var renderPending = false;
+
+				function scheduleRender() {
+					if (!state.img || renderPending) return;
+					renderPending = true;
+					requestAnimationFrame(function() {
+						renderPending = false;
+						render();
+					});
+				}
+				/* =========================================================
+				   13.5 对比分割线
+				   ========================================================= */
+				var splitPct = 50;
+				var splitDragging = false;
+				var splitPointerId = null;
+
+				function applySplit(pct) {
+					splitPct = Math.max(0, Math.min(100, pct));
+					compareStage.style.setProperty('--pxc-split', splitPct + '%');
+					compareHandle.style.left = splitPct + '%';
+					compareHandle.setAttribute('aria-valuenow', String(Math.round(splitPct)));
+				}
+
+				function splitPctFromClientX(clientX) {
+					var rect = compareStage.getBoundingClientRect();
+					if (!rect.width) return splitPct;
+					return ((clientX - rect.left) / rect.width) * 100;
+				}
+
+				compareHandle.addEventListener('pointerdown', function(e) {
+					if (e.pointerType === 'mouse' && e.button !== 0) return;
+					e.preventDefault();
+					splitDragging = true;
+					splitPointerId = e.pointerId;
+					compareHandle.classList.add('is-dragging');
+					if (compareHandle.setPointerCapture) {
+						try {
+							compareHandle.setPointerCapture(e.pointerId);
+						} catch (err) {}
+					}
+				});
+
+				compareHandle.addEventListener('pointermove', function(e) {
+					if (!splitDragging || e.pointerId !== splitPointerId) return;
+					e.preventDefault();
+					applySplit(splitPctFromClientX(e.clientX));
+				});
+
+				function endSplitDrag(e) {
+					if (!splitDragging) return;
+					if (e && e.pointerId !== undefined && e.pointerId !== splitPointerId) return;
+					splitDragging = false;
+					splitPointerId = null;
+					compareHandle.classList.remove('is-dragging');
+				}
+				compareHandle.addEventListener('pointerup', endSplitDrag);
+				compareHandle.addEventListener('pointercancel', endSplitDrag);
+				compareHandle.addEventListener('lostpointercapture', endSplitDrag);
+
+				// 双击复位到 50%
+				compareHandle.addEventListener('dblclick', function(e) {
+					e.preventDefault();
+					applySplit(50);
+				});
+
+				// 键盘可访问
+				compareHandle.addEventListener('keydown', function(e) {
+					var step = e.shiftKey ? 10 : 2;
+					if (e.key === 'ArrowLeft') {
+						e.preventDefault();
+						applySplit(splitPct - step);
+					} else if (e.key === 'ArrowRight') {
+						e.preventDefault();
+						applySplit(splitPct + step);
+					} else if (e.key === 'Home') {
+						e.preventDefault();
+						applySplit(0);
+					} else if (e.key === 'End') {
+						e.preventDefault();
+						applySplit(100);
+					}
+				});
+
+				/* =========================================================
+				   14. 原图点击取色
+				   ========================================================= */
+				originalPreview.addEventListener('click', function(e) {
+					if (!state.img || !srcCanvas.width) return;
+
+					var rect = originalPreview.getBoundingClientRect();
+					if (rect.width <= 0 || rect.height <= 0) return;
+
+					var pxW = originalPreview.width;
+					var pxH = originalPreview.height;
+					var x = Math.floor((e.clientX - rect.left) / rect.width * pxW);
+					var y = Math.floor((e.clientY - rect.top) / rect.height * pxH);
+					if (x < 0 || x >= pxW || y < 0 || y >= pxH) return;
+
+					var c = srcCanvas.getContext('2d', {
+						willReadFrequently: true
+					});
+					var d = c.getImageData(x, y, 1, 1).data;
+					if (d[3] < ALPHA_THRESHOLD) return;
+
+					var hex = rgbToHex(d[0], d[1], d[2]);
+					colorPicker.value = hex.toLowerCase();
+					hexInput.value = hex;
+
+					pickedHint.textContent = '✓ ' + hex;
+					hexInput.classList.remove('pxc-flash');
+					void hexInput.offsetWidth;
+					hexInput.classList.add('pxc-flash');
+					setTimeout(function() {
+						hexInput.classList.remove('pxc-flash');
+					}, 500);
+
+					addColor(hex);
+				});
+
+				/* =========================================================
+				   15. 下载
+				   ========================================================= */
+				function makeDownloadCanvas() {
+					var mode = downloadScale.value;
+
+					if (mode === 'original') {
+						var out = document.createElement('canvas');
+						out.width = canvas.width;
+						out.height = canvas.height;
+						out.getContext('2d').drawImage(canvas, 0, 0);
+						return out;
+					}
+
+					var small = state.lastSmall;
+					if (!small) return canvas;
+
+					var scale = parseInt(mode, 10) || 1;
+					var o = document.createElement('canvas');
+					o.width = Math.max(1, small.width * scale);
+					o.height = Math.max(1, small.height * scale);
+					var octx = o.getContext('2d');
+					octx.imageSmoothingEnabled = false;
+					octx.drawImage(small, 0, 0, o.width, o.height);
+					return o;
+				}
+
+				/* =========================================================
+				   16. 颜色提取
+				   ========================================================= */
+				function extractPalette(k) {
+					if (!state.img) {
+						alert('请先上传一张图片');
+						return;
+					}
+
+					var maxSide = 120;
+					var scale = Math.min(1, maxSide / Math.max(srcCanvas.width, srcCanvas.height));
+					var w = Math.max(1, Math.round(srcCanvas.width * scale));
+					var h = Math.max(1, Math.round(srcCanvas.height * scale));
+
+					var c = document.createElement('canvas');
+					c.width = w;
+					c.height = h;
+					var cc = c.getContext('2d', {
+						willReadFrequently: true
+					});
+					cc.drawImage(srcCanvas, 0, 0, w, h);
+					var d = cc.getImageData(0, 0, w, h).data;
+
+					var samples = [];
+					for (var i = 0; i < w * h; i++) {
+						var o = i << 2;
+						if (d[o + 3] < ALPHA_THRESHOLD) continue;
+						samples.push([d[o], d[o + 1], d[o + 2]]);
+					}
+					if (samples.length === 0) {
+						alert('图片没有可用的不透明像素');
+						return;
+					}
+
+					var centers = kmeans(samples, k);
+
+					centers.sort(function(a, b) {
+						return (a[0] * 0.299 + a[1] * 0.587 + a[2] * 0.114) -
+							(b[0] * 0.299 + b[1] * 0.587 + b[2] * 0.114);
+					});
+					var seen = {},
+						result = [];
+					centers.forEach(function(c3) {
+						var hex = rgbToHex(c3[0], c3[1], c3[2]);
+						if (seen[hex]) return;
+						seen[hex] = true;
+						result.push(hex);
+					});
+
+					state.palette = result;
+					state.currentPreset = 'custom';
+					syncPaletteUI();
+					updatePresetHighlight();
+					scheduleRender();
+				}
+
+				/* =========================================================
+				   17. 事件绑定
+				   ========================================================= */
+				// 上传
+				dropzone.addEventListener('click', function() {
+					fileInput.click();
+				});
+				dropzone.addEventListener('dragover', function(e) {
+					e.preventDefault();
+					dropzone.classList.add('is-dragover');
+				});
+				dropzone.addEventListener('dragleave', function() {
+					dropzone.classList.remove('is-dragover');
+				});
+				dropzone.addEventListener('drop', function(e) {
+					e.preventDefault();
+					dropzone.classList.remove('is-dragover');
+					var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+					if (f) loadFile(f);
+				});
+				fileInput.addEventListener('change', function() {
+					if (fileInput.files && fileInput.files[0]) loadFile(fileInput.files[0]);
+				});
+
+				document.addEventListener('paste', function(e) {
+					var items = e.clipboardData && e.clipboardData.items;
+					if (!items) return;
+					for (var i = 0; i < items.length; i++) {
+						if (items[i].type.indexOf('image') === 0) {
+							var f = items[i].getAsFile();
+							if (f) {
+								loadFile(f);
+								break;
+							}
+						}
+					}
+				});
+
+				// 采样模式切换
+				sampleModeSegment.addEventListener('click', function(e) {
+					var btn = e.target.closest('button[data-mode]');
+					if (!btn) return;
+					var mode = btn.dataset.mode;
+					if (mode === state.sampleMode) return;
+					state.sampleMode = mode;
+
+					var btns = sampleModeSegment.querySelectorAll('button');
+					for (var i = 0; i < btns.length; i++) {
+						btns[i].classList.toggle('is-active', btns[i].dataset.mode === mode);
+					}
+
+					blockModeField.hidden = mode !== 'block';
+					gridModeField.hidden = mode !== 'grid';
+
+					if (mode === 'grid' && (!state.gridWidth || !state.gridHeight)) {
+						resetGridToFit();
+					}
+
+					scheduleRender();
+				});
+
+				// 块大小
+				blockSizeInput.addEventListener('input', function() {
+					state.blockSize = +blockSizeInput.value;
+					blockSizeValue.textContent = state.blockSize + ' px';
+					scheduleRender();
+				});
+
+				// 网格输入
+				gridWidthInput.addEventListener('input', onGridWidthChange);
+				gridHeightInput.addEventListener('input', onGridHeightChange);
+				gridWidthInput.addEventListener('blur', onGridWidthChange);
+				gridHeightInput.addEventListener('blur', onGridHeightChange);
+				lockAspectInput.addEventListener('change', function() {
+					if (lockAspectInput.checked && srcCanvas.width > 0) {
+						onGridWidthChange();
+					}
+				});
+
+				// 抖动开关
+				ditherEnabledInput.addEventListener('change', function() {
+					state.ditherEnabled = ditherEnabledInput.checked;
+					ditherInput.disabled = !state.ditherEnabled;
+					updateDitherLabel();
+					scheduleRender();
+				});
+
+				// 抖动强度
+				ditherInput.addEventListener('input', function() {
+					state.dither = +ditherInput.value / 100;
+					updateDitherLabel();
+					scheduleRender();
+				});
+
+				/* ---------- 新增：动漫描边事件 ---------- */
+				outlineEnabledInput.addEventListener('change', function() {
+					state.outlineEnabled = outlineEnabledInput.checked;
+					outlineInput.disabled = !state.outlineEnabled;
+					outlineColorRow.hidden = !state.outlineEnabled;
+					updateOutlineLabel();
+					scheduleRender();
+				});
+
+				outlineInput.addEventListener('input', function() {
+					state.outlineStrength = +outlineInput.value;
+					updateOutlineLabel();
+					scheduleRender();
+				});
+
+				outlineColorInput.addEventListener('input', function() {
+					state.outlineColor = normalizeHex(outlineColorInput.value) || '#000000';
+					scheduleRender();
+				});
+
+				// 颜色添加
+				colorPicker.addEventListener('input', function() {
+					hexInput.value = colorPicker.value.toUpperCase();
+				});
+				hexInput.addEventListener('input', function() {
+					var n = normalizeHex(hexInput.value);
+					if (n) colorPicker.value = n.toLowerCase();
+				});
+				hexInput.addEventListener('keydown', function(e) {
+					if (e.key === 'Enter') {
+						e.preventDefault();
+						addColorBtn.click();
+					}
+				});
+				addColorBtn.addEventListener('click', function() {
+					var hex = normalizeHex(hexInput.value) || normalizeHex(colorPicker.value);
+					if (!hex) {
+						hexInput.focus();
+						return;
+					}
+					var ok = addColor(hex);
+					if (!ok) {
+						hexInput.value = hex;
+						hexInput.select();
+					}
+				});
+
+				// 删除未使用颜色
+				removeUnusedBtn.addEventListener('click', removeUnusedColors);
+
+				// 清空最近删除
+				clearDeletedBtn.addEventListener('click', function() {
+					state.recentDeleted = [];
+					syncPaletteUI();
+				});
+
+				// 提取
+				extractBtn.addEventListener('click', function() {
+					var k = Math.max(2, Math.min(32, parseInt(extractCount.value, 10) || 8));
+					extractCount.value = k;
+					extractPalette(k);
+				});
+
+				// 下载
+				downloadBtn.addEventListener('click', function() {
+					if (!state.img) return;
+					var out = makeDownloadCanvas();
+					var url = out.toDataURL('image/png');
+
+					var suffix = '';
+					var mode = downloadScale.value;
+					if (mode !== 'original') {
+						suffix = '-' + mode + 'x';
+					}
+
+					var a = document.createElement('a');
+					a.href = url;
+					a.download = state.imgName + '-pixel' + suffix + '.png';
+					document.body.appendChild(a);
+					a.click();
+					document.body.removeChild(a);
+				});
+
+				// 重置
+				resetBtn.addEventListener('click', function() {
+					state.img = null;
+					state.lastSmall = null;
+					state.paletteUsage = null;
+					previewArea.hidden = true;
+					dropzone.hidden = false;
+					downloadBtn.disabled = true;
+					downloadScale.disabled = true;
+					resetBtn.disabled = true;
+					removeUnusedBtn.disabled = true;
+					fileInput.value = '';
+					pickedHint.textContent = '';
+					updateSwatchCounts();
+					applySplit(50);
+				});
+
+				/* =========================================================
+				   18. 初始化
+				   ========================================================= */
+				buildPresetList();
+				syncPaletteUI();
+				updateDitherLabel();
+				ditherInput.disabled = !state.ditherEnabled;
+
+				// 描边初始化
+				updateOutlineLabel();
+				outlineInput.disabled = !state.outlineEnabled;
+				outlineInput.value = state.outlineStrength;
+				outlineColorRow.hidden = !state.outlineEnabled;
+
+				applySplit(50);
+
+			})();
+			/* =========================================================
+			    19. Tab 切换
+			   ========================================================= */
+			function switchTab(id) {
+				document.querySelectorAll(".tab-btn").forEach(btn => {
+					const active = btn.getAttribute("aria-controls") === id;
+					btn.classList.toggle("active", active);
+					btn.setAttribute("aria-selected", active);
+				});
+				document.querySelectorAll(".tab-pane").forEach(pane => {
+					pane.classList.toggle("active", pane.id === id);
+				});
+			}
+		</script>
+	</body>
+</html>
