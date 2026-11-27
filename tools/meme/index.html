@@ -88,8 +88,19 @@
 				display: flex;
 				gap: 4px;
 				border-bottom: 1px solid var(--border);
-				margin-bottom: 16px;
 				flex-wrap: wrap;
+			}
+
+			.tabs-panel {
+				--accent: var(--brand);
+				padding: 16px;
+				background: var(--surface);
+				border: 1px solid var(--border);
+				border-radius: var(--radius);
+				box-shadow: var(--shadow-1);
+				transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+				border-top: none;
+				border-radius: 0 0 var(--radius) var(--radius);
 			}
 
 			.tab-btn {
@@ -549,8 +560,8 @@
 
 			<!-- ==================== 头像表情 ==================== -->
 			<div class="tab-pane active" id="tab-pane-1" role="tabpanel">
-				<div class="two-col">
-					<div class="panel">
+				<div class="tabs-panel two-col">
+					<div>
 						<h2 class="group-title" style="margin-bottom:12px;">🖼️ 上传头像</h2>
 						<div class="avatar-slots">
 							<div class="avatar-slot">
@@ -576,8 +587,7 @@
 							</div>
 						</div>
 					</div>
-
-					<div class="panel">
+					<div>
 						<h2 class="group-title" style="margin-bottom:12px;">🤗 选择表情</h2>
 						<div id="ImgGif" class="emo-group"></div>
 						<p class="hint" style="margin-top:12px;">标有「双」的表情需要两个头像；其余只需头像 1。</p>
@@ -587,26 +597,27 @@
 
 			<!-- ==================== 文字表情 ==================== -->
 			<div class="tab-pane" id="tab-pane-2" role="tabpanel">
-				<div class="two-col">
-					<div class="panel">
-						<div class="field">
-							<label class="field-label" for="userText">要填写的内容</label>
-							<textarea id="userText" placeholder="点击右侧表情按钮后在此输入或修改文字…"></textarea>
-							<p class="hint" id="textHint">每行对应一句字幕，行数需与提示词一致。</p>
+				<div class="tabs-panel">
+					<div class="two-col">
+						<div>
+							<div class="field">
+								<label class="field-label" for="userText">要填写的内容</label>
+								<textarea id="userText" placeholder="点击右侧表情按钮后在此输入或修改文字…"></textarea>
+								<p class="hint" id="textHint">每行对应一句字幕，行数需与提示词一致。</p>
+							</div>
+							<div class="generate-bar">
+								<span class="selected-emo-label" id="selectedEmoLabel">未选择表情</span>
+								<button type="button" class="btn" id="clearTextBtn">清空</button>
+								<button type="button" class="btn btn-primary" id="generateTextBtn" disabled>生成</button>
+							</div>
 						</div>
-						<div class="generate-bar">
-							<span class="selected-emo-label" id="selectedEmoLabel">未选择表情</span>
-							<button type="button" class="btn" id="clearTextBtn">清空</button>
-							<button type="button" class="btn btn-primary" id="generateTextBtn" disabled>生成</button>
+						<div>
+							<h2 class="group-title" style="margin-bottom:12px;">📝 选择表情</h2>
+							<div id="TextGif" class="emo-group"></div>
+							<p class="hint" style="margin-top:12px;">
+								带「词」标记的表情会自动把提示词复制到输入框，可修改后生成；带「静」标记的表情没有提示词，直接输入内容后点「生成」即可。
+							</p>
 						</div>
-					</div>
-
-					<div class="panel">
-						<h2 class="group-title" style="margin-bottom:12px;">📝 选择表情</h2>
-						<div id="TextGif" class="emo-group"></div>
-						<p class="hint" style="margin-top:12px;">
-							带「词」标记的表情会自动把提示词复制到输入框，可修改后生成；带「静」标记的表情没有提示词，直接输入内容后点「生成」即可。
-						</p>
 					</div>
 				</div>
 			</div>
